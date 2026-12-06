@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Shop {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  nameUr    String?
+  phone     String?
+  isSample  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships    Membership[]
+  parties        Party[]
+  items          Item[]
+  orders         Order[]
+  ledgerEntries  LedgerEntry[]
+  stockMovements StockMovement[]
+  settings       Setting[]
+  flags          FeatureFlag[]
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String?  @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships Membership[]
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  shopId    String
+  userId    String
+  role      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, userId])
+  @@index([shopId])
+}
+
+model Party {
+  id        String   @id @default(cuid())
+  shopId    String
+  name      String
+  phone     String?
+  kind      String   @default("CUSTOMER")
+  isSample  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shop          Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  ledgerEntries LedgerEntry[]
+  orders        Order[]
+
+  @@index([shopId])
+}
+
+model Item {
+  id             String   @id @default(cuid())
+  shopId         String
+  sku            String
+  name           String
+  nameUr         String?
+  baseUnit       String   @default("pcs")
+  pricePaisa     Int
+  stockThousandths Int    @default(0)
+  isSample       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  shop           Shop            @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  orderLines     OrderLine[]
+  stockMovements StockMovement[]
+
+  @@unique([shopId, sku])
+  @@index([shopId])
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  shopId        String
+  partyId       String?
+  channel       String   @default("COUNTER")
+  status        String   @default("PLACED")
+  subtotalPaisa Int
+  discountPaisa Int      @default(0)
+  netTotalPaisa Int
+  cashPaidPaisa Int      @default(0)
+  udhaarPaisa   Int      @default(0)
+  idempotencyKey String
+  isSample      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  shop  Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  party Party?      @relation(fields: [partyId], references: [id], onDelete: SetNull)
+  lines OrderLine[]
+
+  @@unique([shopId, idempotencyKey])
+  @@index([shopId, createdAt])
+}
+
+model OrderLine {
+  id             String @id @default(cuid())
+  orderId        String
+  itemId         String
+  qtyThousandths Int
+  unitPricePaisa Int
+  lineTotalPaisa Int
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  item  Item  @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+}
+
+model LedgerEntry {
+  id           String   @id @default(cuid())
+  shopId       String
+  partyId      String
+  direction    String
+  amountPaisa  Int
+  note         String?
+  supersedesId String?
+  prevHash     String
+  hash         String
+  isSample     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  shop  Shop  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  party Party @relation(fields: [partyId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, partyId, createdAt])
+}
+
+model StockMovement {
+  id             String   @id @default(cuid())
+  shopId         String
+  itemId         String
+  deltaThousandths Int
+  reason         String
+  prevHash       String
+  hash           String
+  isSample       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  item Item @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([shopId, itemId, createdAt])
+}
+
+model Setting {
+  id     String @id @default(cuid())
+  shopId String
+  key    String
+  value  Json
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, key])
+}
+
+model FeatureFlag {
+  id      String  @id @default(cuid())
+  shopId  String
+  key     String
+  enabled Boolean @default(false)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, key])
+}

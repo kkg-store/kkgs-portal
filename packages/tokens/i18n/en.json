@@ -1,0 +1,71 @@
+{
+  "app": {
+    "loading": "Loading workspace...",
+    "offline": "Saved on this device (Offline)",
+    "syncing": "Syncing...",
+    "synced": "Synced",
+    "needsAttention": "Needs attention",
+    "retry": "Retry",
+    "sampleBanner": "Sample shop data active — safe for testing. Purge anytime in Settings.",
+    "searchPlaceholder": "Search items, customers, orders... (Ctrl+K)",
+    "commandPalette": "Quick Command"
+  },
+  "nav": {
+    "home": "Home",
+    "pos": "Counter POS",
+    "catalog": "Catalog",
+    "inventory": "Inventory",
+    "khata": "Khata",
+    "orders": "Orders",
+    "pack": "Packer",
+    "rider": "Rider",
+    "staff": "Staff & Payroll",
+    "delivery": "Delivery",
+    "finance": "Cashbook & Finance",
+    "comms": "Reminders",
+    "reports": "Reports",
+    "settings": "Settings",
+    "storefront": "Storefront",
+    "me": "Customer Portal",
+    "work": "Staff Work",
+    "admin": "Platform Admin"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Create Account",
+    "verifyOtp": "Verify Code",
+    "pinLock": "Counter PIN Lock",
+    "emailCode": "Email Code (OTP)",
+    "password": "Password",
+    "google": "Continue with Google",
+    "sendCode": "Send verification code",
+    "sendingCode": "Sending code...",
+    "enterPin": "Enter 4-6 digit staff PIN",
+    "unlock": "Unlock Counter"
+  },
+  "pos": {
+    "title": "Counter POS",
+    "scanPlaceholder": "Scan barcode or type 12*item...",
+    "cartEmpty": "Cart is empty. Scan or tap an item to start.",
+    "subtotal": "Subtotal",
+    "grandTotal": "Grand Total",
+    "cashTendered": "Cash Tendered",
+    "changeDue": "Change Due",
+    "restOnKhata": "Rest on Khata",
+    "completeSale": "Complete Sale",
+    "holdCart": "Hold (F3)",
+    "attachCustomer": "Attach Customer (F2)",
+    "byWeight": "By Weight",
+    "byAmount": "By Amount (Rs)"
+  },
+  "khata": {
+    "title": "Khata Ledger",
+    "udhaarGiven": "Udhaar Diya (Credit Given)",
+    "paiseMile": "Paise Mile (Payment Received)",
+    "netReceivable": "Net Receivable",
+    "verifyChain": "Verify SHA-256 Chain",
+    "paidStamp": "PAID",
+    "chaseList": "Top Chase List",
+    "timeMachine": "Time Machine"
+  }
+}

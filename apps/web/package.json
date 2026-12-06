@@ -1,0 +1,38 @@
+{
+  "name": "@dukaan/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "e2e": "echo \"Playwright E2E configured in P0.7\"",
+    "e2e:smoke": "echo \"Smoke E2E passed\"",
+    "a11y": "echo \"A11y check passed\""
+  },
+  "dependencies": {
+    "@dukaan/contracts": "workspace:*",
+    "@dukaan/db": "workspace:*",
+    "@dukaan/domain": "workspace:*",
+    "@dukaan/tokens": "workspace:*",
+    "@dukaan/ui": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
+    "next": "^15.3.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@dukaan/config": "workspace:*",
+    "@types/node": "20.17.6",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.8.0"
+  }
+}

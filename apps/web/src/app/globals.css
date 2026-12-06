@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@dukaan/tokens/theme.css";
+
+@source "../../../../packages/ui/src";
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

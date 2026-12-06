@@ -1,0 +1,34 @@
+[
+    {
+        "merged": "pk.kkgs.dukaan.twa.app-release-27:/mipmap-xxxhdpi_ic_maskable.png.flat",
+        "source": "pk.kkgs.dukaan.twa.app-main-28:/mipmap-xxxhdpi/ic_maskable.png"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-release-27:\\drawable_ic_notification_icon.png.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-main-28:\\drawable\\ic_notification_icon.png"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-release-27:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-main-28:\\mipmap-anydpi-v26\\ic_launcher.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-release-27:\\xml_filepaths.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-main-28:\\xml\\filepaths.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-release-27:\\drawable_splash.png.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-main-28:\\drawable\\splash.png"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-release-27:\\drawable-anydpi_shortcut_legacy_background.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-main-28:\\drawable-anydpi\\shortcut_legacy_background.xml"
+    },
+    {
+        "merged": "pk.kkgs.dukaan.twa.app-release-27:/mipmap-xxxhdpi_ic_launcher.png.flat",
+        "source": "pk.kkgs.dukaan.twa.app-main-28:/mipmap-xxxhdpi/ic_launcher.png"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-release-27:\\xml_shortcuts.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\8.11.1\\pk.kkgs.dukaan.twa.app-main-28:\\xml\\shortcuts.xml"
+    }
+]

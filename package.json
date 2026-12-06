@@ -1,0 +1,27 @@
+{
+  "name": "dukaan",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:domain": "pnpm --filter @dukaan/domain test",
+    "test:integration": "pnpm --filter @dukaan/db test:integration",
+    "e2e": "pnpm --filter @dukaan/web e2e",
+    "e2e:smoke": "pnpm --filter @dukaan/web e2e:smoke",
+    "a11y": "pnpm --filter @dukaan/web a11y",
+    "contrast:check": "pnpm --filter @dukaan/tokens contrast:check",
+    "i18n:check": "pnpm --filter @dukaan/tokens i18n:check",
+    "license:check": "node scripts/check-licenses.mjs",
+    "db:generate": "pnpm --filter @dukaan/db prisma:generate",
+    "db:migrate": "pnpm --filter @dukaan/db prisma:migrate",
+    "db:seed": "pnpm --filter @dukaan/db seed"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.0"
+  }
+}

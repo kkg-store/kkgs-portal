@@ -1,0 +1,71 @@
+{
+  "app": {
+    "loading": "ورک اسپیس لوڈ ہو رہا ہے...",
+    "offline": "اس ڈیوائس پر محفوظ ہے (آف لائن)",
+    "syncing": "سنک ہو رہا ہے...",
+    "synced": "سنک مکمل",
+    "needsAttention": "توجہ درکار ہے",
+    "retry": "دوبارہ کوشش کریں",
+    "sampleBanner": "نمونہ دکان کا ڈیٹا فعال ہے — ٹیسٹنگ کے لیے محفوظ۔ سیٹنگز سے کسی بھی وقت صاف کریں۔",
+    "searchPlaceholder": "اشیاء، گاہک، آرڈر تلاش کریں... (Ctrl+K)",
+    "commandPalette": "فوری کمانڈ"
+  },
+  "nav": {
+    "home": "ہوم",
+    "pos": "کاؤنٹر POS",
+    "catalog": "کیٹلاگ",
+    "inventory": "اسٹاک",
+    "khata": "کھاتہ",
+    "orders": "آرڈرز",
+    "pack": "پیکر",
+    "rider": "رائیڈر",
+    "staff": "اسٹاف اور تنخواہ",
+    "delivery": "ڈیلیوری",
+    "finance": "کیش بک اور فنانس",
+    "comms": "یاددہانی",
+    "reports": "رپورٹس",
+    "settings": "سیٹنگز",
+    "storefront": "آن لائن دکان",
+    "me": "کسٹمر پورٹل",
+    "work": "اسٹاف حاضری",
+    "admin": "پلیٹ فارم ایڈمن"
+  },
+  "auth": {
+    "signIn": "سائن ان",
+    "signUp": "اکاؤنٹ بنائیں",
+    "verifyOtp": "کوڈ کی تصدیق",
+    "pinLock": "کاؤنٹر پن لاک",
+    "emailCode": "ای میل کوڈ (OTP)",
+    "password": "پاس ورڈ",
+    "google": "گوگل کے ساتھ جاری رکھیں",
+    "sendCode": "تصدیقی کوڈ بھیجیں",
+    "sendingCode": "کوڈ بھیجا جا رہا ہے...",
+    "enterPin": "4 سے 6 ہندسوں کا اسٹاف پن درج کریں",
+    "unlock": "کاؤنٹر کھولیں"
+  },
+  "pos": {
+    "title": "کاؤنٹر POS",
+    "scanPlaceholder": "بارکوڈ اسکین کریں یا 12*item لکھیں...",
+    "cartEmpty": "کارٹ خالی ہے۔ شروع کرنے کے لیے آئٹم اسکین یا منتخب کریں۔",
+    "subtotal": "ذیلی کل",
+    "grandTotal": "مجموعی بل",
+    "cashTendered": "وصول شدہ نقد",
+    "changeDue": "بقایا واپسی",
+    "restOnKhata": "باقی کھاتہ میں",
+    "completeSale": "بل مکمل کریں",
+    "holdCart": "ہولڈ (F3)",
+    "attachCustomer": "گاہک منسلک کریں (F2)",
+    "byWeight": "وزن کے حساب سے",
+    "byAmount": "رقم (روپے) کے حساب سے"
+  },
+  "khata": {
+    "title": "کھاتہ لیجر",
+    "udhaarGiven": "ادھار دیا (لینا ہے)",
+    "paiseMile": "پیسے ملے (وصولی)",
+    "netReceivable": "کل وصولی باقی",
+    "verifyChain": "SHA-256 چین کی تصدیق",
+    "paidStamp": "ادا شدہ",
+    "chaseList": "ترجیحی وصولی فہرست",
+    "timeMachine": "ٹائم مشین"
+  }
+}

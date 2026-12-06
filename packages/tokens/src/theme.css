@@ -1,0 +1,161 @@
+/* =========================================================================
+ * KKGS DUKAAN :: "Obsidian Gray, White, Blue, Emerald & Accent" Palette
+ * ========================================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* Neutral Black / Gray Surfaces (Zero Green Tint) */
+  --paper: #09090b;
+  --surface: #121215;
+  --muted-bg: #1a1a1f;
+  --accent-soft: #1e2430;
+
+  /* Cool Blue Primary Anchor + Emerald Natural Note */
+  --kkgs-pine: #3b82f6;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --kkgs-slate: #64748b;
+  --muted-ink: #71717a;
+
+  /* Semantic Status & Bright Accent Pops */
+  --success: #10b981;
+  --success-bg: #0b2920;
+  --danger: #e11d48;
+  --danger-bg: #2c1018;
+  --warning: #f59e0b;
+  --warning-bg: #2a1f0b;
+  --brass-light: #f59e0b;
+  --accent-orange: #f97316;
+
+  /* Crisp Borders & Focus */
+  --line: #27272a;
+  --line-strong: #3f3f46;
+  --ring: #3b82f6;
+
+  /* High-Contrast White / Gray Typography */
+  --ink: #fafafa;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #71717a;
+
+  /* Compatibility Aliases */
+  --bg-canvas: var(--paper);
+  --bg-surface: var(--surface);
+  --bg-subtle: var(--muted-bg);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-secondary);
+  --text-muted: var(--ink-muted);
+  --accent-pine: var(--primary);
+  --accent-pine-hover: var(--primary-hover);
+  --accent-amber: var(--warning);
+  --accent-danger: var(--danger);
+  --border-subtle: var(--line);
+  --border-strong: var(--line-strong);
+
+  /* Radii & Shadows */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.25rem;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 12px 30px -6px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(59, 130, 246, 0.12);
+  --shadow-lg: 0 24px 52px -10px rgba(0, 0, 0, 0.85), 0 0 28px -6px rgba(59, 130, 246, 0.18);
+
+  /* Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-debug: 65;
+  --z-preloader: 70;
+}
+
+/* Zero-WebGL / Reduced-Motion / Low-End Dark Gray CSS Fallback */
+.paper-pine-fallback {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(60% 50% at 15% 15%, rgba(59, 130, 246, 0.14) 0%, transparent 70%),
+    radial-gradient(50% 45% at 85% 85%, rgba(16, 185, 129, 0.1) 0%, transparent 65%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+}
+
+/* Shimmer Skeleton */
+@keyframes paperShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+[dir="rtl"] .skeleton-shimmer {
+  animation-direction: reverse;
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted-bg);
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 0%, rgba(59, 130, 246, 0.16) 50%, transparent 100%);
+  animation: paperShimmer 1.4s ease-in-out infinite;
+}
+
+/* Stepped Pixel Loader (8 fps) */
+@keyframes pixelStep {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.pixel-dot-1 {
+  animation: pixelStep 0.375s steps(1, end) infinite;
+}
+.pixel-dot-2 {
+  animation: pixelStep 0.375s steps(1, end) 0.125s infinite;
+}
+.pixel-dot-3 {
+  animation: pixelStep 0.375s steps(1, end) 0.25s infinite;
+}
+
+/* Calm Open-Shop Beacon (< 0.4 Hz) */
+@keyframes calmBeacon {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%, 100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.shop-beacon {
+  animation: calmBeacon 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "packageId": "pk.kkgs.dukaan.twa",
+  "host": "localhost",
+  "name": "KKGS Dukaan Portal",
+  "launcherName": "Dukaan",
+  "display": "standalone",
+  "themeColor": "#2F9E72",
+  "themeColorDark": "#080D0B",
+  "navigationColor": "#080D0B",
+  "navigationColorDark": "#080D0B",
+  "navigationDividerColor": "#1E2E28",
+  "navigationDividerColorDark": "#1E2E28",
+  "backgroundColor": "#080D0B",
+  "enableNotifications": true,
+  "startUrl": "/app",
+  "iconUrl": "http://127.0.0.1:4599/icons/icon-512.png",
+  "maskableIconUrl": "http://127.0.0.1:4599/icons/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "D:\\KKGS PORTAL\\android\\dukaan-release.jks",
+    "alias": "dukaan"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "http://127.0.0.1:4599/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "minSdkVersion": 21,
+  "orientation": "default"
+}

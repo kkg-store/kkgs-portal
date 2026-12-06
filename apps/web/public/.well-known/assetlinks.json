@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "pk.kkgs.dukaan.twa",
+      "sha256_cert_fingerprints": [
+        "6D:C1:FA:6C:B4:BF:71:BE:36:5D:23:72:13:C5:02:8A:DE:9C:9A:3C:BC:11:42:7F:77:17:CB:FA:C5:35:F3:F1"
+      ]
+    }
+  }
+]

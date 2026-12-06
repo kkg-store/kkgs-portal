@@ -1,0 +1,20 @@
+{
+  "name": "@dukaan/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@dukaan/config": "workspace:*",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
