@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "KKGS Dukaan",
+    "slug": "kkgs-dukaan",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#2C423F",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "pk.kkgs.dukaan",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#2C423F"
+      },
+      "permissions": [
+        "INTERNET",
+        "VIBRATE"
+      ]
+    },
+    "extra": {
+      "shopName": "Kamran Karyana General Store (KKGS)"
+    }
+  }
+}
