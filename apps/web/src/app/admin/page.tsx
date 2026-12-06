@@ -71,7 +71,7 @@ export default function SuperAdminPage() {
             SUPER_ADMIN receives 0 tenant rows unless Shop Owner approves an expiring pass.
           </p>
           <div className="mt-4 flex items-center justify-between rounded-lg bg-[var(--paper)] p-3 text-xs">
-            <span>Al-Noor Karyana</span>
+            <span>Kamran Karyana General Store (KKGS)</span>
             <StatusPill
               label={supportApproved ? "PASS ACTIVE (30m)" : "LOCKED (0 ROWS)"}
               tone={supportApproved ? "amber" : "pine"}

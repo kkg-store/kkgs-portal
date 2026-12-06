@@ -19,6 +19,7 @@ import {
   FloatingPixelOrbit,
   KineticHeadline,
   KineticTicker,
+  KkgsAnimatedLogo,
   LanguageSwitcher,
   MagneticSpotlightCard,
   MOTION_EASE,
@@ -83,12 +84,7 @@ export default function LandingPage() {
       {/* Top Glass Header */}
       <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--paper)]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <div className="flex items-center gap-2.5">
-            <PixelSprite name="shop-front" size={24} fps={PIXEL_FPS.idle} />
-            <span className="font-[family-name:var(--font-pixel)] text-lg font-bold text-[var(--ink)]">
-              KKGS Dukaan
-            </span>
-          </div>
+          <KkgsAnimatedLogo size="md" showFullName />
           <div className="flex items-center gap-2.5">
             <button
               type="button"

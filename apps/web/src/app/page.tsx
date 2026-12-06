@@ -25,6 +25,7 @@ import {
   FloatingPixelOrbit,
   KineticHeadline,
   KineticTicker,
+  KkgsAnimatedLogo,
   LanguageSwitcher,
   MagneticSpotlightCard,
   MOTION_EASE,
@@ -145,28 +146,17 @@ export default function PortalRootPage() {
       <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--paper)]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
           <div className="flex items-center gap-3">
-            <motion.div
-              whileHover={effectiveMode === "FULL" ? { rotate: [0, -6, 6, 0] } : undefined}
-              transition={{ duration: 0.35 }}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-strong)] bg-[var(--surface)]"
-            >
-              <PixelSprite name="shop-front" size={22} fps={PIXEL_FPS.idle} />
-            </motion.div>
-            <div>
-              <span className="font-[family-name:var(--font-pixel)] text-lg font-bold tracking-tight text-[var(--ink)]">
-                KKGS DUKAAN
-              </span>
-              <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)]">
-                <span className="inline-flex items-center gap-1 text-[var(--success)]">
-                  <span className="relative flex h-2 w-2">
-                    <span className="shop-beacon absolute inline-flex h-full w-full rounded-full bg-[var(--success)]" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
-                  </span>
-                  Live Portal
+            <KkgsAnimatedLogo size="md" showFullName />
+            <div className="hidden items-center gap-2 text-[11px] text-[var(--ink-muted)] sm:flex">
+              <span className="inline-flex items-center gap-1 text-[var(--success)]">
+                <span className="relative flex h-2 w-2">
+                  <span className="shop-beacon absolute inline-flex h-full w-full rounded-full bg-[var(--success)]" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
                 </span>
-                <span>·</span>
-                <span>Obsidian &amp; Pine</span>
-              </div>
+                Live Portal
+              </span>
+              <span>·</span>
+              <span>Obsidian &amp; Pine</span>
             </div>
           </div>
 

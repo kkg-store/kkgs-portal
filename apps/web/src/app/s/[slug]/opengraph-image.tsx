@@ -46,7 +46,7 @@ export default async function StorefrontOgImage({
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.1 }}>
-            Al-Noor Karyana &amp; General Store
+            Kamran Karyana General Store (KKGS)
           </div>
           <div style={{ fontSize: 28, color: "#4C5B61" }}>
             Fresh Rashan Packs · Wholesale &amp; Loose Weight · COD &amp; Khata

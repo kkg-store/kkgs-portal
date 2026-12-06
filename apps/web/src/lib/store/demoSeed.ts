@@ -27,10 +27,11 @@ export interface SeedParty {
 }
 
 export const SAMPLE_SHOP = {
-  id: "shop-alnoor",
-  slug: "al-noor",
-  name: "Al-Noor Karyana & General Store",
-  nameUr: "النور کریانہ اینڈ جنرل اسٹور",
+  id: "shop-kkgs",
+  slug: "kkgs",
+  name: "Kamran Karyana General Store (KKGS)",
+  shortName: "KKGS",
+  nameUr: "کامران کریانہ اینڈ جنرل اسٹور",
   phone: "+923001234567",
   address: "Block B, Gulshan-e-Iqbal, Karachi",
   isSample: true,

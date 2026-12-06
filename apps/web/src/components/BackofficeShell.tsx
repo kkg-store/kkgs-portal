@@ -36,7 +36,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/app/comms", label: "Polite Reminders", icon: <MessageSquare className="h-4 w-4" strokeWidth={1.75} /> },
   { href: "/app/reports", label: "Reports & Sparks", icon: <BarChart3 className="h-4 w-4" strokeWidth={1.75} /> },
   { href: "/app/settings", label: "Shop Settings", icon: <Settings className="h-4 w-4" strokeWidth={1.75} /> },
-  { href: "/s/al-noor", label: "Storefront", icon: <Store className="h-4 w-4" strokeWidth={1.75} /> },
+  { href: "/s/kkgs", label: "Storefront", icon: <Store className="h-4 w-4" strokeWidth={1.75} /> },
   { href: "/admin", label: "Platform Admin", icon: <Shield className="h-4 w-4" strokeWidth={1.75} /> },
 ];
 

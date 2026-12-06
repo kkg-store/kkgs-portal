@@ -14,7 +14,7 @@ export default function CustomerPortalPage() {
     <main className="mx-auto max-w-4xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/s/al-noor" className="text-xs font-semibold text-[var(--kkgs-pine)]">
+          <Link href="/s/kkgs" className="text-xs font-semibold text-[var(--kkgs-pine)]">
             &larr; Back to Storefront
           </Link>
           <h1 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold">

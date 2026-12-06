@@ -20,7 +20,7 @@ export default function DigitalReceiptPage({
           <RubberStampSlam show label="WASOOL" sublabel="VERIFIED" tone="success" />
         </div>
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-xl font-bold">
-          Al-Noor Karyana &amp; General Store
+          Kamran Karyana General Store (KKGS)
         </h1>
         <p className="font-mono text-xs text-[var(--ink-muted)]">
           Receipt #{token} · Device C1

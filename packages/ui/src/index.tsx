@@ -17,6 +17,7 @@ export {
   ShopCnicCard,
   type CnicRole,
 } from "./components/ShopCnicCard";
+export { KkgsAnimatedLogo } from "./components/KkgsAnimatedLogo";
 export {
   BarcodeLaserPreloader,
   CashDrawerCoinCascade,

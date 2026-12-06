@@ -74,7 +74,7 @@ const ROLE_THEMES: Record<CnicRole, RoleTheme> = {
 export function ShopCnicCard({
   role,
   holderName,
-  shopName = "Al-Noor Karyana & General Store",
+  shopName = "Kamran Karyana General Store (KKGS)",
   idNumber,
   subtitle,
   issuedAt = "2026-01-01",

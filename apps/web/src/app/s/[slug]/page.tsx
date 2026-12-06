@@ -6,6 +6,7 @@ import { ShoppingCart, Sparkles, Store } from "lucide-react";
 import {
   Button,
   EmptyStateDoodle,
+  KkgsAnimatedLogo,
   LanguageSwitcher,
   OrderPackingTruckSequence,
   StatusPill,
@@ -64,16 +65,11 @@ export default function StorefrontPage({
     <div className="min-h-screen bg-[var(--paper)] pb-24">
       <header className="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Store className="h-5 w-5 text-[var(--kkgs-pine)]" />
-            <div>
-              <h1 className="text-sm font-bold text-[var(--kkgs-pine)]">
-                Al-Noor Karyana ({slug})
-              </h1>
-              <p className="text-[11px] text-[var(--ink-muted)]">
-                Same-day Mohalla Delivery · COD &amp; Khata
-              </p>
-            </div>
+          <div className="flex items-center gap-3">
+            <KkgsAnimatedLogo size="sm" showFullName />
+            <span className="hidden text-[11px] text-[var(--ink-muted)] sm:inline">
+              ({slug}) · Same-day Mohalla Delivery
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
