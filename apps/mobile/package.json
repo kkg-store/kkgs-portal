@@ -10,6 +10,7 @@
     "build:apk": "pnpm dlx eas-cli build -p android --profile preview"
   },
   "dependencies": {
+    "@babel/runtime": "^7.26.0",
     "@dukaan/contracts": "workspace:*",
     "@dukaan/domain": "workspace:*",
     "expo": "~52.0.0",
