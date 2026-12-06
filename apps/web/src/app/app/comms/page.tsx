@@ -10,11 +10,12 @@ import {
   paisa,
 } from "@dukaan/domain";
 import { BackofficeShell } from "../../../components/BackofficeShell";
+import { SHOP_COUPONS } from "../../../lib/coupons/coupons";
 import { SAMPLE_PARTIES } from "../../../lib/store/demoSeed";
 
 export default function CommsPage() {
   const [template, setTemplate] = useState(
-    "Assalam-o-Alaikum {name}, a polite reminder from Al-Noor Karyana regarding your Khata balance of {balance}. JazakAllah!"
+    "Assalam-o-Alaikum {name}, a polite reminder from KKGS (Kamran Karyana General Store) regarding your Khata balance of {balance}. JazakAllah!"
   );
   const [dryRunResult, setDryRunResult] = useState<string | null>(null);
 
@@ -109,6 +110,63 @@ export default function CommsPage() {
                   </li>
                 );
               })}
+            </ul>
+          </section>
+        </div>
+
+        {/* Newsletter Campaigns & Coupons Manager */}
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-sm)]">
+            <h2 className="text-sm font-bold text-[var(--kkgs-pine)]">
+              Automated Newsletter &amp; Alert Triggers
+            </h2>
+            <p className="mt-1 text-xs text-[var(--ink-muted)]">
+              Triggered automatically via WhatsApp / Email for customer lifecycle events.
+            </p>
+            <ul className="mt-3 space-y-2 text-xs">
+              {[
+                ["Empty / Abandoned Cart", "Items left in thaila reminder + KKGS10 coupon"],
+                ["Payment Pending", "Easypaisa / JazzCash / Bank TID manual verify reminder"],
+                ["Order Ready", "Packed & ready for counter pickup or mohalla rider"],
+                ["Live Event / Sale", "Jumma & Monthly Rashan Mela top banner broadcast"],
+              ].map(([name, desc]) => (
+                <li
+                  key={name}
+                  className="flex items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--paper)] px-3 py-2"
+                >
+                  <div>
+                    <p className="font-semibold text-[var(--ink)]">{name}</p>
+                    <p className="text-[11px] text-[var(--ink-muted)]">{desc}</p>
+                  </div>
+                  <StatusPill label="ACTIVE" tone="pine" />
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-sm)]">
+            <h2 className="text-sm font-bold text-[var(--kkgs-pine)]">
+              Active Shop Coupons
+            </h2>
+            <p className="mt-1 text-xs text-[var(--ink-muted)]">
+              Integer paisa &amp; basis-points coupons usable on Storefront &amp; POS.
+            </p>
+            <ul className="mt-3 space-y-2 text-xs">
+              {SHOP_COUPONS.map((c) => (
+                <li
+                  key={c.code}
+                  className="flex items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--paper)] px-3 py-2"
+                >
+                  <div>
+                    <p className="font-mono font-bold text-[var(--kkgs-pine)]">{c.code}</p>
+                    <p className="text-[11px] text-[var(--ink-secondary)]">{c.label}</p>
+                  </div>
+                  <StatusPill
+                    label={`Min Rs ${Math.round(c.minSubtotalPaisa / 100)}`}
+                    tone="amber"
+                  />
+                </li>
+              ))}
             </ul>
           </section>
         </div>

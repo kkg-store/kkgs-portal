@@ -21,6 +21,7 @@ import {
   KineticTicker,
   KkgsAnimatedLogo,
   LanguageSwitcher,
+  LiveEventTopBanner,
   MagneticSpotlightCard,
   MOTION_EASE,
   PaidStamp,
@@ -80,6 +81,8 @@ export default function LandingPage() {
         style={{ scaleX, transformOrigin: "left" }}
         className="fixed inset-x-0 top-0 z-50 h-[3px] bg-gradient-to-r from-[var(--kkgs-pine)] via-[var(--brass-light)] to-[var(--success)]"
       />
+
+      <LiveEventTopBanner />
 
       {/* Top Glass Header */}
       <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--paper)]/80 backdrop-blur-md">

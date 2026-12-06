@@ -27,6 +27,7 @@ import {
   KineticTicker,
   KkgsAnimatedLogo,
   LanguageSwitcher,
+  LiveEventTopBanner,
   MagneticSpotlightCard,
   MOTION_EASE,
   PaperPineShaderBackground,
@@ -37,6 +38,7 @@ import {
   useMotion,
 } from "@dukaan/ui";
 import { AiCopilotDrawer } from "../components/AiCopilotDrawer";
+import { NotificationCenterBell } from "../components/NotificationCenterBell";
 
 const SURFACES = [
   {
@@ -143,6 +145,7 @@ export default function PortalRootPage() {
       />
 
       {/* Top Glass Header */}
+      <LiveEventTopBanner />
       <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--paper)]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
           <div className="flex items-center gap-3">
@@ -162,6 +165,7 @@ export default function PortalRootPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <SyncPill status="SYNCED" />
+            <NotificationCenterBell />
             <button
               type="button"
               onClick={() => setAiOpen(true)}

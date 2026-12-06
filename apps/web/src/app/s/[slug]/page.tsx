@@ -8,18 +8,21 @@ import {
   EmptyStateDoodle,
   KkgsAnimatedLogo,
   LanguageSwitcher,
+  LiveEventTopBanner,
   OrderPackingTruckSequence,
   StatusPill,
 } from "@dukaan/ui";
 import { formatPkr, paisa } from "@dukaan/domain";
 import { PAYMENT_METHOD_META, type PaymentMethodType } from "@dukaan/contracts";
 import { SAMPLE_ITEMS } from "../../../lib/store/demoSeed";
+import { applyCouponCode } from "../../../lib/coupons/coupons";
 import {
   buildRashanBundle,
   getAlternativesForMissingItem,
   parseParchiText,
 } from "../../../lib/parchi/parser";
 import { AiCopilotDrawer } from "../../../components/AiCopilotDrawer";
+import { NotificationCenterBell } from "../../../components/NotificationCenterBell";
 
 export default function StorefrontPage({
   params,
@@ -39,6 +42,10 @@ export default function StorefrontPage({
   const [resolvedRemaining, setResolvedRemaining] = useState<Record<string, boolean>>({});
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>("COD");
   const [manualTxRef, setManualTxRef] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCouponCode, setAppliedCouponCode] = useState("");
+  const [newsletterContact, setNewsletterContact] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<string | null>(null);
   const [rashanBudgetPaisa, setRashanBudgetPaisa] = useState(500000);
 
   const parchiResult = parchiText.trim()
@@ -60,9 +67,13 @@ export default function StorefrontPage({
     const item = SAMPLE_ITEMS.find((i) => i.id === id);
     return sum + (item ? item.unitPricePaisa * qty : 0);
   }, 0);
+  const couponEval = appliedCouponCode
+    ? applyCouponCode(appliedCouponCode, cartTotalPaisa)
+    : { ok: false, discountPaisa: 0, netTotalPaisa: cartTotalPaisa };
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] pb-24">
+    <div className="min-h-screen bg-[var(--paper)] pb-28">
+      <LiveEventTopBanner />
       <header className="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--surface)] px-4 py-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -72,6 +83,7 @@ export default function StorefrontPage({
             </span>
           </div>
           <div className="flex items-center gap-2">
+            <NotificationCenterBell />
             <LanguageSwitcher />
             <Link
               href="/me"
@@ -399,20 +411,86 @@ export default function StorefrontPage({
             />
           </div>
         ) : null}
+        {/* KKGS Newsletter & Alerts Signup */}
+        <section className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-sm)]">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-bold text-[var(--kkgs-pine)]">
+                KKGS Alerts &amp; Newsletter
+              </h2>
+              <p className="text-xs text-[var(--ink-secondary)]">
+                Get alerts for items left in cart, payment pending verification, order ready, &amp; live Rashan sales.
+              </p>
+            </div>
+            <form
+              className="flex flex-wrap items-center gap-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const res = await fetch("/api/newsletter/subscribe", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ contact: newsletterContact }),
+                });
+                const json = (await res.json()) as { ok: boolean; error?: string };
+                setNewsletterStatus(
+                  json.ok
+                    ? "Subscribed to KKGS cart, order & sale alerts!"
+                    : json.error ?? "Failed to subscribe."
+                );
+                if (json.ok) setNewsletterContact("");
+              }}
+            >
+              <input
+                value={newsletterContact}
+                onChange={(e) => setNewsletterContact(e.target.value)}
+                placeholder="Email or WhatsApp (03xx...)"
+                className="w-56 rounded-lg border border-[var(--line-strong)] bg-[var(--paper)] px-3 py-1.5 text-xs outline-none focus:border-[var(--kkgs-pine)]"
+              />
+              <Button size="sm" variant="primary" type="submit">
+                Subscribe
+              </Button>
+            </form>
+          </div>
+          {newsletterStatus ? (
+            <p className="mt-2 text-xs font-medium text-[var(--success)]">
+              {newsletterStatus}
+            </p>
+          ) : null}
+        </section>
       </main>
 
       {/* Sticky Cart Bar */}
       {cartCount > 0 ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 shadow-[var(--shadow-lg)]">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               <ShoppingCart className="h-4 w-4 text-[var(--kkgs-pine)]" />
               <span className="font-semibold">{cartCount} items</span>
               <span className="font-mono font-bold text-[var(--kkgs-pine)]">
-                {formatPkr(paisa(cartTotalPaisa))}
+                {formatPkr(paisa(couponEval.netTotalPaisa))}
               </span>
+              {couponEval.ok && couponEval.discountPaisa > 0 ? (
+                <span className="rounded bg-[var(--success-bg)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--success)]">
+                  -{formatPkr(paisa(couponEval.discountPaisa))} ({appliedCouponCode})
+                </span>
+              ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1">
+                <input
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  placeholder="Coupon (KKGS10)"
+                  className="w-28 rounded-lg border border-[var(--line-strong)] bg-[var(--paper)] px-2 py-1.5 font-mono text-xs uppercase"
+                />
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setAppliedCouponCode(couponInput.trim().toUpperCase())}
+                >
+                  Apply
+                </Button>
+              </div>
               <select
                 aria-label="Payment method"
                 value={paymentMethod}
@@ -444,10 +522,12 @@ export default function StorefrontPage({
                   } catch {
                     // ignore storage errors
                   }
-                  setLastOrderTotal(formatPkr(paisa(cartTotalPaisa)));
+                  setLastOrderTotal(formatPkr(paisa(couponEval.netTotalPaisa)));
                   setOrderPlacedCode(`TRK-${Date.now().toString().slice(-4)}`);
                   setCart({});
                   setManualTxRef("");
+                  setAppliedCouponCode("");
+                  setCouponInput("");
                 }}
               >
                 {paymentMethod === "COD"
@@ -462,6 +542,9 @@ export default function StorefrontPage({
           </div>
           <p className="mx-auto mt-1 max-w-5xl text-[10px] text-[var(--ink-muted)]">
             {PAYMENT_METHOD_META[paymentMethod].description}
+            {appliedCouponCode && !couponEval.ok && couponEval.reason
+              ? ` · Coupon: ${couponEval.reason}`
+              : ""}
           </p>
         </div>
       ) : null}
