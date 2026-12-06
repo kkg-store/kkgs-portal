@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
+  BackHandler,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -10,6 +12,8 @@ import {
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { WebView } from "react-native-webview";
+const PortalWebView = WebView as unknown as React.ElementType;
 import { PAYMENT_METHOD_META, type PaymentMethodType } from "@dukaan/contracts";
 import {
   formatMobilePkr,
@@ -22,7 +26,19 @@ import { KKGS_THEME } from "./src/theme";
 type TabKey = "SHOP" | "POS" | "KHATA" | "CNIC";
 type RoleKey = "OWNER" | "ADMIN" | "MANAGER" | "STAFF" | "CUSTOMER";
 
+const DEFAULT_WEB_URL =
+  process.env.EXPO_PUBLIC_WEB_URL || "https://kkgs-dukaan.vercel.app";
+
 export default function App() {
+  const [mode, setMode] = useState<"WEB" | "OFFLINE">("WEB");
+  const [portalUrl, setPortalUrl] = useState(DEFAULT_WEB_URL);
+  const [urlInput, setUrlInput] = useState(DEFAULT_WEB_URL);
+  const [showUrlBar, setShowUrlBar] = useState(false);
+  const [webLoading, setWebLoading] = useState(true);
+  const [webError, setWebError] = useState(false);
+  const webViewRef = useRef<WebView | null>(null);
+  const canGoBackRef = useRef(false);
+
   const [tab, setTab] = useState<TabKey>("SHOP");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [parchiText, setParchiText] = useState("");
@@ -50,6 +66,17 @@ export default function App() {
     ).start();
   }, [pulseAnim]);
 
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (mode === "WEB" && canGoBackRef.current && webViewRef.current) {
+        webViewRef.current.goBack();
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [mode]);
+
   const subtotalPaisa = Object.entries(cart).reduce((sum, [id, qty]) => {
     const item = MOBILE_CATALOG.find((i) => i.id === id);
     return sum + (item ? item.unitPricePaisa * qty : 0);
@@ -66,325 +93,491 @@ export default function App() {
     <SafeAreaView style={styles.root}>
       <StatusBar style="light" backgroundColor={KKGS_THEME.pine} />
 
-      {/* Animated Live Event Top Banner */}
-      <View style={styles.liveBanner}>
-        <Animated.View style={[styles.liveDot, { opacity: pulseAnim }]} />
-        <Text style={styles.liveBannerText}>
-          LIVE SALE · Code KKGS10 for 10% OFF Rashan
-        </Text>
+      {/* Top Mode & Server Switcher Strip */}
+      <View style={styles.topStrip}>
+        <View style={styles.rowGap}>
+          <View style={styles.logoBadge}>
+            <Text style={styles.logoText}>KKGS</Text>
+          </View>
+          <Text style={styles.stripTitle}>
+            {mode === "WEB" ? "1:1 Live Web Portal" : "Offline Native Mode"}
+          </Text>
+        </View>
+        <View style={styles.rowGap}>
+          {mode === "WEB" ? (
+            <Pressable
+              onPress={() => setShowUrlBar((s) => !s)}
+              style={styles.stripBtn}
+            >
+              <Text style={styles.stripBtnText}>URL</Text>
+            </Pressable>
+          ) : null}
+          <Pressable
+            onPress={() => {
+              setWebError(false);
+              setMode((m) => (m === "WEB" ? "OFFLINE" : "WEB"));
+            }}
+            style={styles.stripBtn}
+          >
+            <Text style={styles.stripBtnText}>
+              {mode === "WEB" ? "Offline Mode" : "1:1 Web"}
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
-      {/* KKGS Header */}
-      <View style={styles.header}>
-        <View style={styles.logoBadge}>
-          <Text style={styles.logoText}>KKGS</Text>
+      {showUrlBar && mode === "WEB" ? (
+        <View style={styles.urlBar}>
+          <TextInput
+            value={urlInput}
+            onChangeText={setUrlInput}
+            placeholder="https://your-kkgs-portal.vercel.app or http://192.168.1.x:3000"
+            placeholderTextColor={KKGS_THEME.inkMuted}
+            autoCapitalize="none"
+            style={[styles.input, { flex: 1 }]}
+          />
+          <Pressable
+            style={styles.pillBtnActive}
+            onPress={() => {
+              setWebError(false);
+              setWebLoading(true);
+              setPortalUrl(urlInput.trim() || DEFAULT_WEB_URL);
+              setShowUrlBar(false);
+            }}
+          >
+            <Text style={styles.pillTextActive}>Go</Text>
+          </Pressable>
         </View>
+      ) : null}
+
+      {mode === "WEB" && !webError ? (
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Kamran Karyana General Store</Text>
-          <Text style={styles.headerSub}>Mobile Portal · Paper, Pine &amp; Pixels</Text>
-        </View>
-      </View>
-
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {tab === "SHOP" ? (
-          <View style={styles.sectionStack}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Parchi Quick-Order &amp; Alternatives</Text>
-              <TextInput
-                value={parchiText}
-                onChangeText={setParchiText}
-                placeholder="e.g. lifebuoy soap, brite surf, lemon max bar"
-                placeholderTextColor={KKGS_THEME.inkMuted}
-                style={styles.input}
+          <PortalWebView
+            ref={webViewRef}
+            source={{ uri: portalUrl }}
+            javaScriptEnabled
+            domStorageEnabled
+            allowFileAccess
+            mediaPlaybackRequiresUserAction={false}
+            onNavigationStateChange={(nav: { canGoBack: boolean }) => {
+              canGoBackRef.current = nav.canGoBack;
+            }}
+            onLoadStart={() => setWebLoading(true)}
+            onLoadEnd={() => setWebLoading(false)}
+            onError={() => {
+              setWebLoading(false);
+              setWebError(true);
+            }}
+            style={{ flex: 1, backgroundColor: KKGS_THEME.paper }}
+          />
+          {webLoading ? (
+            <View style={styles.webLoaderOverlay}>
+              <View style={styles.logoBadge}>
+                <Text style={styles.logoText}>KKGS</Text>
+              </View>
+              <ActivityIndicator
+                size="large"
+                color={KKGS_THEME.pine}
+                style={{ marginTop: 12 }}
               />
-              {parchi ? (
-                <View style={{ marginTop: 10 }}>
-                  <View style={styles.rowGap}>
-                    <Pressable
-                      onPress={() => setParchiTab("MATCHED")}
-                      style={[
-                        styles.pillBtn,
-                        parchiTab === "MATCHED" && styles.pillBtnActive,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.pillText,
-                          parchiTab === "MATCHED" && styles.pillTextActive,
-                        ]}
-                      >
-                        Matched ({parchi.matched.length})
-                      </Text>
-                    </Pressable>
-                    <Pressable
-                      onPress={() => setParchiTab("REMAINING")}
-                      style={[
-                        styles.pillBtn,
-                        parchiTab === "REMAINING" && styles.pillBtnWarn,
-                      ]}
-                    >
-                      <Text style={styles.pillText}>
-                        Remaining ({parchi.remaining.length})
-                      </Text>
-                    </Pressable>
-                  </View>
+              <Text style={[styles.itemSub, { marginTop: 8 }]}>
+                Loading Kamran Karyana General Store...
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ) : mode === "WEB" && webError ? (
+        <View style={styles.errorContainer}>
+          <Text style={styles.cardTitle}>Portal Server Unreachable</Text>
+          <Text style={[styles.itemSub, { textAlign: "center", marginBottom: 14 }]}>
+            Could not reach {portalUrl}. Tap URL above to set your deployed Vercel or local LAN URL, or use Offline Mode below.
+          </Text>
+          <View style={styles.rowGap}>
+            <Pressable
+              style={styles.pillBtnActive}
+              onPress={() => {
+                setWebError(false);
+                setWebLoading(true);
+                webViewRef.current?.reload();
+              }}
+            >
+              <Text style={styles.pillTextActive}>Retry</Text>
+            </Pressable>
+            <Pressable
+              style={styles.pillBtn}
+              onPress={() => setMode("OFFLINE")}
+            >
+              <Text style={styles.pillText}>Open Offline Mode</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <View style={{ flex: 1 }}>
+          {/* Animated Live Event Top Banner */}
+          <View style={styles.liveBanner}>
+            <Animated.View style={[styles.liveDot, { opacity: pulseAnim }]} />
+            <Text style={styles.liveBannerText}>
+              LIVE SALE · Code KKGS10 for 10% OFF Rashan
+            </Text>
+          </View>
 
-                  {parchiTab === "MATCHED" ? (
-                    <View style={{ marginTop: 8 }}>
-                      {parchi.matched.map((m) => (
-                        <Text key={m.item.id} style={styles.itemSub}>
-                          • {m.item.name} ({formatMobilePkr(m.item.unitPricePaisa)})
-                        </Text>
-                      ))}
-                      {parchi.matched.length > 0 ? (
+          <ScrollView contentContainerStyle={styles.scrollContent}>
+            {tab === "SHOP" ? (
+              <View style={styles.sectionStack}>
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>
+                    Parchi Quick-Order &amp; Alternatives
+                  </Text>
+                  <TextInput
+                    value={parchiText}
+                    onChangeText={setParchiText}
+                    placeholder="e.g. lifebuoy soap, brite surf, lemon max bar"
+                    placeholderTextColor={KKGS_THEME.inkMuted}
+                    style={styles.input}
+                  />
+                  {parchi ? (
+                    <View style={{ marginTop: 10 }}>
+                      <View style={styles.rowGap}>
                         <Pressable
-                          style={styles.primaryBtn}
-                          onPress={() => {
-                            setCart((prev) => {
-                              const next = { ...prev };
-                              for (const m of parchi.matched) {
-                                next[m.item.id] = (next[m.item.id] ?? 0) + m.qty;
-                              }
-                              return next;
-                            });
-                          }}
+                          onPress={() => setParchiTab("MATCHED")}
+                          style={[
+                            styles.pillBtn,
+                            parchiTab === "MATCHED" && styles.pillBtnActive,
+                          ]}
                         >
-                          <Text style={styles.primaryBtnText}>Add Matched to Cart</Text>
+                          <Text
+                            style={[
+                              styles.pillText,
+                              parchiTab === "MATCHED" && styles.pillTextActive,
+                            ]}
+                          >
+                            Matched ({parchi.matched.length})
+                          </Text>
                         </Pressable>
-                      ) : null}
-                    </View>
-                  ) : (
-                    <View style={{ marginTop: 8, gap: 6 }}>
-                      {parchi.remaining.map((missing) => (
-                        <View key={missing} style={styles.warnBox}>
-                          <Text style={styles.itemTitle}>
-                            {missing} (Not in stock)
+                        <Pressable
+                          onPress={() => setParchiTab("REMAINING")}
+                          style={[
+                            styles.pillBtn,
+                            parchiTab === "REMAINING" && styles.pillBtnWarn,
+                          ]}
+                        >
+                          <Text style={styles.pillText}>
+                            Remaining ({parchi.remaining.length})
                           </Text>
-                          <Text style={styles.itemSub}>
-                            Tap an alternative to add:
-                          </Text>
-                          <View style={[styles.rowGap, { marginTop: 6, flexWrap: "wrap" }]}>
-                            {MOBILE_CATALOG.slice(5, 7).map((alt) => (
-                              <Pressable
-                                key={alt.id}
-                                style={styles.pillBtn}
-                                onPress={() =>
-                                  setCart((prev) => ({
-                                    ...prev,
-                                    [alt.id]: (prev[alt.id] ?? 0) + 1,
-                                  }))
-                                }
-                              >
-                                <Text style={styles.pillText}>
-                                  + {alt.name} ({formatMobilePkr(alt.unitPricePaisa)})
-                                </Text>
-                              </Pressable>
-                            ))}
-                          </View>
+                        </Pressable>
+                      </View>
+
+                      {parchiTab === "MATCHED" ? (
+                        <View style={{ marginTop: 8 }}>
+                          {parchi.matched.map((m) => (
+                            <Text key={m.item.id} style={styles.itemSub}>
+                              • {m.item.name} ({formatMobilePkr(m.item.unitPricePaisa)})
+                            </Text>
+                          ))}
+                          {parchi.matched.length > 0 ? (
+                            <Pressable
+                              style={styles.primaryBtn}
+                              onPress={() => {
+                                setCart((prev) => {
+                                  const next = { ...prev };
+                                  for (const m of parchi.matched) {
+                                    next[m.item.id] = (next[m.item.id] ?? 0) + m.qty;
+                                  }
+                                  return next;
+                                });
+                              }}
+                            >
+                              <Text style={styles.primaryBtnText}>
+                                Add Matched to Cart
+                              </Text>
+                            </Pressable>
+                          ) : null}
                         </View>
+                      ) : (
+                        <View style={{ marginTop: 8, gap: 6 }}>
+                          {parchi.remaining.map((missing) => (
+                            <View key={missing} style={styles.warnBox}>
+                              <Text style={styles.itemTitle}>
+                                {missing} (Not in stock)
+                              </Text>
+                              <Text style={styles.itemSub}>
+                                Tap an alternative to add:
+                              </Text>
+                              <View style={[styles.rowGap, { marginTop: 6, flexWrap: "wrap" }]}>
+                                {MOBILE_CATALOG.slice(5, 7).map((alt) => (
+                                  <Pressable
+                                    key={alt.id}
+                                    style={styles.pillBtn}
+                                    onPress={() =>
+                                      setCart((prev) => ({
+                                        ...prev,
+                                        [alt.id]: (prev[alt.id] ?? 0) + 1,
+                                      }))
+                                    }
+                                  >
+                                    <Text style={styles.pillText}>
+                                      + {alt.name} ({formatMobilePkr(alt.unitPricePaisa)})
+                                    </Text>
+                                  </Pressable>
+                                ))}
+                              </View>
+                            </View>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                  ) : null}
+                </View>
+
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>Storefront Catalog</Text>
+                  {MOBILE_CATALOG.map((item) => (
+                    <View key={item.id} style={styles.catalogRow}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.itemTitle}>{item.name}</Text>
+                        <Text style={styles.itemSub}>
+                          {item.nameUr} · {formatMobilePkr(item.unitPricePaisa)} /{" "}
+                          {item.unit}
+                        </Text>
+                      </View>
+                      <Pressable
+                        style={styles.pillBtnActive}
+                        onPress={() =>
+                          setCart((prev) => ({
+                            ...prev,
+                            [item.id]: (prev[item.id] ?? 0) + 1,
+                          }))
+                        }
+                      >
+                        <Text style={styles.pillTextActive}>
+                          Add {cart[item.id] ? `(${cart[item.id]})` : ""}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ))}
+                </View>
+
+                {subtotalPaisa > 0 ? (
+                  <View style={styles.card}>
+                    <Text style={styles.cardTitle}>
+                      Checkout · {formatMobilePkr(netTotalPaisa)}
+                    </Text>
+                    <TextInput
+                      value={couponCode}
+                      onChangeText={setCouponCode}
+                      placeholder="Coupon code (try KKGS10)"
+                      placeholderTextColor={KKGS_THEME.inkMuted}
+                      style={[styles.input, { marginTop: 8 }]}
+                    />
+                    <View style={[styles.rowGap, { marginTop: 10, flexWrap: "wrap" }]}>
+                      {PAYMENT_METHODS.map((m) => (
+                        <Pressable
+                          key={m}
+                          onPress={() => setPaymentMethod(m)}
+                          style={[
+                            styles.pillBtn,
+                            paymentMethod === m && styles.pillBtnActive,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.pillText,
+                              paymentMethod === m && styles.pillTextActive,
+                            ]}
+                          >
+                            {PAYMENT_METHOD_META[m].label}
+                          </Text>
+                        </Pressable>
                       ))}
                     </View>
-                  )}
-                </View>
-              ) : null}
-            </View>
-
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Storefront Catalog</Text>
-              {MOBILE_CATALOG.map((item) => (
-                <View key={item.id} style={styles.catalogRow}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.itemTitle}>{item.name}</Text>
-                    <Text style={styles.itemSub}>
-                      {item.nameUr} · {formatMobilePkr(item.unitPricePaisa)} / {item.unit}
-                    </Text>
-                  </View>
-                  <Pressable
-                    style={styles.pillBtnActive}
-                    onPress={() =>
-                      setCart((prev) => ({
-                        ...prev,
-                        [item.id]: (prev[item.id] ?? 0) + 1,
-                      }))
-                    }
-                  >
-                    <Text style={styles.pillTextActive}>
-                      Add {cart[item.id] ? `(${cart[item.id]})` : ""}
-                    </Text>
-                  </Pressable>
-                </View>
-              ))}
-            </View>
-
-            {subtotalPaisa > 0 ? (
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>
-                  Checkout · {formatMobilePkr(netTotalPaisa)}
-                </Text>
-                <TextInput
-                  value={couponCode}
-                  onChangeText={setCouponCode}
-                  placeholder="Coupon code (try KKGS10)"
-                  placeholderTextColor={KKGS_THEME.inkMuted}
-                  style={[styles.input, { marginTop: 8 }]}
-                />
-                <View style={[styles.rowGap, { marginTop: 10, flexWrap: "wrap" }]}>
-                  {PAYMENT_METHODS.map((m) => (
                     <Pressable
-                      key={m}
-                      onPress={() => setPaymentMethod(m)}
-                      style={[
-                        styles.pillBtn,
-                        paymentMethod === m && styles.pillBtnActive,
-                      ]}
+                      style={[styles.primaryBtn, { marginTop: 12 }]}
+                      onPress={() => {
+                        setOrderNotice(
+                          `Order placed via ${PAYMENT_METHOD_META[paymentMethod].label} (${formatMobilePkr(netTotalPaisa)})`
+                        );
+                        setCart({});
+                      }}
+                    >
+                      <Text style={styles.primaryBtnText}>Confirm Order</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
+
+                {orderNotice ? (
+                  <View style={styles.successBox}>
+                    <Text style={styles.successText}>{orderNotice}</Text>
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+
+            {tab === "POS" ? (
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Counter POS Quick Summary</Text>
+                <Text style={styles.itemSub}>
+                  Offline-ready mobile counter mode. Use Storefront tab to add
+                  items and select Easypaisa, JazzCash, Bank Transfer, COD,
+                  Pickup, or Khata.
+                </Text>
+                <Text style={[styles.kpiValue, { marginTop: 12 }]}>
+                  {formatMobilePkr(netTotalPaisa)}
+                </Text>
+              </View>
+            ) : null}
+
+            {tab === "KHATA" ? (
+              <View style={styles.sectionStack}>
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>Khata &amp; Notifications</Text>
+                  <Text style={styles.kpiValue}>Rs 4,500</Text>
+                  <Text style={styles.itemSub}>
+                    Manual partial payments confirmed by Admin, Manager, or Owner.
+                  </Text>
+                </View>
+                <View style={styles.card}>
+                  <Text style={styles.itemTitle}>
+                    • Payment Pending Manual Verify
+                  </Text>
+                  <Text style={styles.itemSub}>
+                    Easypaisa TID #88412 · Rs 1,450
+                  </Text>
+                  <Text style={[styles.itemTitle, { marginTop: 8 }]}>
+                    • Order Ready for Pickup / Dispatch
+                  </Text>
+                  <Text style={styles.itemSub}>
+                    Order #TRK-4821 packed · Shelf B2
+                  </Text>
+                </View>
+              </View>
+            ) : null}
+
+            {tab === "CNIC" ? (
+              <View style={styles.sectionStack}>
+                <View style={[styles.rowGap, { flexWrap: "wrap" }]}>
+                  {(
+                    ["OWNER", "ADMIN", "MANAGER", "STAFF", "CUSTOMER"] as RoleKey[]
+                  ).map((r) => (
+                    <Pressable
+                      key={r}
+                      onPress={() => setRole(r)}
+                      style={[styles.pillBtn, role === r && styles.pillBtnActive]}
                     >
                       <Text
                         style={[
                           styles.pillText,
-                          paymentMethod === m && styles.pillTextActive,
+                          role === r && styles.pillTextActive,
                         ]}
                       >
-                        {PAYMENT_METHOD_META[m].label}
+                        {r}
                       </Text>
                     </Pressable>
                   ))}
                 </View>
-                <Pressable
-                  style={[styles.primaryBtn, { marginTop: 12 }]}
-                  onPress={() => {
-                    setOrderNotice(
-                      `Order placed via ${PAYMENT_METHOD_META[paymentMethod].label} (${formatMobilePkr(netTotalPaisa)})`
-                    );
-                    setCart({});
-                  }}
-                >
-                  <Text style={styles.primaryBtnText}>Confirm Order</Text>
-                </Pressable>
-              </View>
-            ) : null}
-
-            {orderNotice ? (
-              <View style={styles.successBox}>
-                <Text style={styles.successText}>{orderNotice}</Text>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-
-        {tab === "POS" ? (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Counter POS Quick Summary</Text>
-            <Text style={styles.itemSub}>
-              Offline-ready mobile counter mode. Use Storefront tab to add items and select Easypaisa, JazzCash, Bank Transfer, COD, Pickup, or Khata.
-            </Text>
-            <Text style={[styles.kpiValue, { marginTop: 12 }]}>
-              {formatMobilePkr(netTotalPaisa)}
-            </Text>
-          </View>
-        ) : null}
-
-        {tab === "KHATA" ? (
-          <View style={styles.sectionStack}>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>Khata &amp; Notifications</Text>
-              <Text style={styles.kpiValue}>Rs 4,500</Text>
-              <Text style={styles.itemSub}>
-                Manual partial payments confirmed by Admin, Manager, or Owner.
-              </Text>
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.itemTitle}>• Payment Pending Manual Verify</Text>
-              <Text style={styles.itemSub}>Easypaisa TID #88412 · Rs 1,450</Text>
-              <Text style={[styles.itemTitle, { marginTop: 8 }]}>
-                • Order Ready for Pickup / Dispatch
-              </Text>
-              <Text style={styles.itemSub}>Order #TRK-4821 packed · Shelf B2</Text>
-            </View>
-          </View>
-        ) : null}
-
-        {tab === "CNIC" ? (
-          <View style={styles.sectionStack}>
-            <View style={[styles.rowGap, { flexWrap: "wrap" }]}>
-              {(["OWNER", "ADMIN", "MANAGER", "STAFF", "CUSTOMER"] as RoleKey[]).map(
-                (r) => (
-                  <Pressable
-                    key={r}
-                    onPress={() => setRole(r)}
-                    style={[styles.pillBtn, role === r && styles.pillBtnActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.pillText,
-                        role === r && styles.pillTextActive,
-                      ]}
-                    >
-                      {r}
+                <View style={styles.cnicCard}>
+                  <View style={styles.cnicHeader}>
+                    <Text style={styles.cnicHeaderTitle}>
+                      KAMRAN KARYANA GENERAL STORE (KKGS)
                     </Text>
-                  </Pressable>
-                )
-              )}
-            </View>
-            <View style={styles.cnicCard}>
-              <View style={styles.cnicHeader}>
-                <Text style={styles.cnicHeaderTitle}>
-                  KAMRAN KARYANA GENERAL STORE (KKGS)
-                </Text>
-                <Text style={styles.cnicRole}>{role}</Text>
+                    <Text style={styles.cnicRole}>{role}</Text>
+                  </View>
+                  <View style={styles.cnicBody}>
+                    <Text style={styles.cnicLabel}>HOLDER NAME</Text>
+                    <Text style={styles.cnicName}>
+                      {role === "OWNER"
+                        ? "Haji Kamran"
+                        : role === "ADMIN"
+                        ? "Platform Ops Admin"
+                        : role === "MANAGER"
+                        ? "Kamran Ali"
+                        : role === "STAFF"
+                        ? "Zeeshan Khan"
+                        : "Tariq Mahmood"}
+                    </Text>
+                    <Text style={[styles.cnicLabel, { marginTop: 10 }]}>
+                      DUKAAN ID
+                    </Text>
+                    <Text style={styles.cnicId}>
+                      42101-8849201-{role.length}
+                    </Text>
+                  </View>
+                </View>
               </View>
-              <View style={styles.cnicBody}>
-                <Text style={styles.cnicLabel}>HOLDER NAME</Text>
-                <Text style={styles.cnicName}>
-                  {role === "OWNER"
-                    ? "Haji Kamran"
-                    : role === "ADMIN"
-                    ? "Platform Ops Admin"
-                    : role === "MANAGER"
-                    ? "Kamran Ali"
-                    : role === "STAFF"
-                    ? "Zeeshan Khan"
-                    : "Tariq Mahmood"}
-                </Text>
-                <Text style={[styles.cnicLabel, { marginTop: 10 }]}>DUKAAN ID</Text>
-                <Text style={styles.cnicId}>42101-8849201-{role.length}</Text>
-              </View>
-            </View>
-          </View>
-        ) : null}
-      </ScrollView>
+            ) : null}
+          </ScrollView>
 
-      {/* Bottom Tab Bar */}
-      <View style={styles.tabBar}>
-        {(
-          [
-            ["SHOP", "Store"],
-            ["POS", "Counter"],
-            ["KHATA", "Khata"],
-            ["CNIC", "ID Card"],
-          ] as Array<[TabKey, string]>
-        ).map(([key, label]) => (
-          <Pressable
-            key={key}
-            onPress={() => setTab(key)}
-            style={styles.tabItem}
-          >
-            <Text
-              style={[
-                styles.tabLabel,
-                tab === key && styles.tabLabelActive,
-              ]}
-            >
-              {label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+          {/* Bottom Tab Bar */}
+          <View style={styles.tabBar}>
+            {(
+              [
+                ["SHOP", "Store"],
+                ["POS", "Counter"],
+                ["KHATA", "Khata"],
+                ["CNIC", "ID Card"],
+              ] as Array<[TabKey, string]>
+            ).map(([key, label]) => (
+              <Pressable
+                key={key}
+                onPress={() => setTab(key)}
+                style={styles.tabItem}
+              >
+                <Text
+                  style={[
+                    styles.tabLabel,
+                    tab === key && styles.tabLabelActive,
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: KKGS_THEME.paper },
+  topStrip: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: KKGS_THEME.pine,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  stripTitle: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+  stripBtn: {
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.35)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  stripBtnText: { color: "#FFFFFF", fontSize: 10, fontWeight: "700" },
+  urlBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: KKGS_THEME.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: KKGS_THEME.line,
+    padding: 8,
+  },
+  webLoaderOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: KKGS_THEME.paper,
+  },
+  errorContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
   liveBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -396,27 +589,15 @@ const styles = StyleSheet.create({
   },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#FFFFFF" },
   liveBannerText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: KKGS_THEME.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: KKGS_THEME.line,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
   logoBadge: {
     backgroundColor: KKGS_THEME.pine,
     borderColor: KKGS_THEME.brass,
-    borderWidth: 2,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
-  logoText: { color: "#FFFFFF", fontWeight: "900", fontSize: 13, letterSpacing: 1 },
-  headerTitle: { color: KKGS_THEME.pine, fontWeight: "800", fontSize: 15 },
-  headerSub: { color: KKGS_THEME.inkSecondary, fontSize: 11 },
+  logoText: { color: "#FFFFFF", fontWeight: "900", fontSize: 11, letterSpacing: 1 },
   scrollContent: { padding: 14, paddingBottom: 32 },
   sectionStack: { gap: 12 },
   card: {
