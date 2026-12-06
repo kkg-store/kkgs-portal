@@ -43,9 +43,9 @@ export function resolveTransition(
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   const [osPrefersReduced, setOsPrefersReduced] = useState(false);
-  const [userPreference, setUserPreference] = useState<MotionMode | "SYSTEM">("SYSTEM");
+  const [userPreference, setUserPreference] = useState<MotionMode | "SYSTEM">("FULL");
   const [isLowEndDevice, setIsLowEndDevice] = useState(false);
-  const [userOverrideFullEffects, setUserOverrideFullEffects] = useState(false);
+  const [userOverrideFullEffects, setUserOverrideFullEffects] = useState(true);
   const [showDecorativeArt, setShowDecorativeArt] = useState(true);
   const [isRtl, setIsRtl] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
