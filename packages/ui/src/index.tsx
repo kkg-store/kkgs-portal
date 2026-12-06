@@ -19,6 +19,7 @@ export {
 } from "./components/ShopCnicCard";
 export { KkgsAnimatedLogo } from "./components/KkgsAnimatedLogo";
 export { LiveEventTopBanner } from "./components/LiveEventTopBanner";
+export { ManualPaymentVerifySequence } from "./components/ManualPaymentVerifySequence";
 export {
   BarcodeLaserPreloader,
   CashDrawerCoinCascade,

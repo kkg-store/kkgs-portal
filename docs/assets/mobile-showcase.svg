@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 180" width="100%" height="180">
+  <rect width="1000" height="180" rx="16" fill="#F6F7F6" stroke="#2C423F" stroke-width="2.5"/>
+
+  <!-- CNIC Card Preview -->
+  <g transform="translate(32, 24)">
+    <rect width="310" height="132" rx="12" fill="#FFFFFF" stroke="#2C423F" stroke-width="2"/>
+    <rect width="310" height="32" rx="10" fill="#2C423F"/>
+    <text x="14" y="21" font-family="monospace" font-size="11" font-weight="800" fill="#FFFFFF">KKGS PORTAL · CNIC ROLE ID</text>
+    <rect x="16" y="48" width="26" height="18" rx="3" fill="#E6C875" stroke="#9B7B26"/>
+    <text x="54" y="61" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#2C423F">OWNER · ADMIN · MANAGER</text>
+    <text x="16" y="92" font-family="monospace" font-size="12" font-weight="700" fill="#4C5B61">42101-8849201-5</text>
+    <text x="16" y="114" font-family="system-ui, sans-serif" font-size="11" fill="#2F7A5C">STAFF &amp; CUSTOMER CARDS</text>
+  </g>
+
+  <!-- Animated Mobile Phone Frame -->
+  <g transform="translate(382, 16)">
+    <rect width="236" height="148" rx="18" fill="#2C423F"/>
+    <rect x="8" y="10" width="220" height="128" rx="12" fill="#F6F7F6"/>
+    <rect x="8" y="10" width="220" height="24" rx="8" fill="#2F7A5C"/>
+    <circle cx="24" cy="22" r="4" fill="#FFFFFF">
+      <animate attributeName="opacity" values="1;0.3;1" dur="1.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="36" y="26" font-family="monospace" font-size="10" font-weight="800" fill="#FFFFFF">KKGS PORTAL ANDROID APK</text>
+    <text x="22" y="58" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#2C423F">1:1 WebView + Native Offline</text>
+    <text x="22" y="78" font-family="system-ui, sans-serif" font-size="10" fill="#4C5B61">Parchi + Remaining Alternatives</text>
+    <text x="22" y="96" font-family="system-ui, sans-serif" font-size="10" fill="#4C5B61">Tarazu Preloader + Haptics</text>
+    <rect x="22" y="108" width="192" height="18" rx="9" fill="#B8923A"/>
+    <text x="118" y="121" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="#FFFFFF">EAS SIGNED APK</text>
+  </g>
+
+  <!-- Animated Parchi & Alternatives -->
+  <g transform="translate(658, 24)">
+    <rect width="310" height="132" rx="12" fill="#FFFFFF" stroke="#2F7A5C" stroke-width="2"/>
+    <text x="16" y="28" font-family="monospace" font-size="11" font-weight="800" fill="#2F7A5C">PARCHI + REMAINING ITEMS</text>
+    <text x="16" y="54" font-family="system-ui, sans-serif" font-size="11" fill="#2C423F">✓ Lifebuoy Soap · Brite Surf</text>
+    <rect x="16" y="68" width="278" height="46" rx="8" fill="#FDF6E7" stroke="#B8923A"/>
+    <text x="26" y="88" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#7A5B12">! Lemon Max Bar (Missing)</text>
+    <text x="26" y="104" font-family="monospace" font-size="10" fill="#2C423F">Alternatives Dropdown ▾ Choose</text>
+  </g>
+</svg>

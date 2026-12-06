@@ -94,7 +94,7 @@ export default function SignUpPage() {
           className="inline-flex items-center gap-2 text-sm font-bold text-[var(--ink)]"
         >
           <PixelSprite name="shop-front" size={20} animate={false} />
-          <span>KKGS Dukaan</span>
+          <span>KKGS Portal</span>
         </Link>
         <LanguageSwitcher />
       </div>

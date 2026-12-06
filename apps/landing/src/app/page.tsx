@@ -37,7 +37,7 @@ const APK_SHA256 =
 
 const FAQS = [
   {
-    q: "Does KKGS Dukaan work when internet or electricity goes out?",
+    q: "Does KKGS Portal work when internet or electricity goes out?",
     a: "Yes. Counter POS stores your catalog, held carts, and pending bills in IndexedDB (dukaan-offline-v1) and syncs deterministically in FIFO order once connectivity returns.",
   },
   {
@@ -505,7 +505,7 @@ export default function LandingPage() {
           />
           <div className="mt-8 grid gap-8 sm:grid-cols-4">
             <div>
-              <h3 className="font-bold text-[var(--kkgs-pine)]">KKGS Dukaan</h3>
+              <h3 className="font-bold text-[var(--kkgs-pine)]">KKGS Portal</h3>
               <p className="mt-2 text-xs text-[var(--ink-muted)]">
                 Obsidian, Pine &amp; Pixels — built for neighborhood grocery &amp;
                 general stores.

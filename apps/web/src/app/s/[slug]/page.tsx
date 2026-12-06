@@ -9,6 +9,7 @@ import {
   KkgsAnimatedLogo,
   LanguageSwitcher,
   LiveEventTopBanner,
+  ManualPaymentVerifySequence,
   OrderPackingTruckSequence,
   StatusPill,
 } from "@dukaan/ui";
@@ -34,6 +35,10 @@ export default function StorefrontPage({
   const [cart, setCart] = useState<Record<string, number>>({});
   const [orderPlacedCode, setOrderPlacedCode] = useState<string | null>(null);
   const [lastOrderTotal, setLastOrderTotal] = useState<string>("");
+  const [lastOrderPayment, setLastOrderPayment] = useState<{
+    method: PaymentMethodType;
+    ref: string;
+  } | null>(null);
   const [aiOpen, setAiOpen] = useState(false);
   const [parchiText, setParchiText] = useState("");
   const [parchiImageUrl, setParchiImageUrl] = useState<string | null>(null);
@@ -395,7 +400,15 @@ export default function StorefrontPage({
         )}
 
         {orderPlacedCode ? (
-          <div className="mt-6">
+          <div className="mt-6 space-y-4">
+            {lastOrderPayment ? (
+              <ManualPaymentVerifySequence
+                methodLabel={PAYMENT_METHOD_META[lastOrderPayment.method].label}
+                totalLabel={lastOrderTotal}
+                txRef={lastOrderPayment.ref || undefined}
+                isKhata={lastOrderPayment.method === "KHATA"}
+              />
+            ) : null}
             <OrderPackingTruckSequence
               orderCode={orderPlacedCode}
               shopName="KKGS"
@@ -523,6 +536,7 @@ export default function StorefrontPage({
                     // ignore storage errors
                   }
                   setLastOrderTotal(formatPkr(paisa(couponEval.netTotalPaisa)));
+                  setLastOrderPayment({ method: paymentMethod, ref: manualTxRef.trim() });
                   setOrderPlacedCode(`TRK-${Date.now().toString().slice(-4)}`);
                   setCart({});
                   setManualTxRef("");

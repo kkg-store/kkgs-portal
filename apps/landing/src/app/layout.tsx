@@ -28,7 +28,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KKGS Dukaan — Unified Neighborhood Commerce & Khata System",
+  title: "KKGS Portal — Unified Neighborhood Commerce & Khata System",
   description:
     "Run Counter POS, SHA-256 hash-chained Khata, online storefront, WhatsApp orders, mohalla delivery, and staff payroll from a single source of truth.",
 };

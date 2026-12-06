@@ -28,7 +28,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KKGS Dukaan Portal",
+  title: "KKGS Portal",
   description: "Unified hybrid commerce and operations system",
   manifest: "/manifest.webmanifest",
 };

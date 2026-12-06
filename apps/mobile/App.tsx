@@ -9,11 +9,11 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  Vibration,
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { WebView } from "react-native-webview";
-const PortalWebView = WebView as unknown as React.ElementType;
 import { PAYMENT_METHOD_META, type PaymentMethodType } from "@dukaan/contracts";
 import {
   formatMobilePkr,
@@ -21,7 +21,15 @@ import {
   parseMobileParchi,
   PAYMENT_METHODS,
 } from "./src/data/catalog";
+import {
+  NativeManualPaymentSequence,
+  NativeOrderTruckSequence,
+  NativeRubberStamp,
+  NativeTarazuPreloader,
+} from "./src/components/MobileAnimations";
 import { KKGS_THEME } from "./src/theme";
+
+const PortalWebView = WebView as unknown as React.ElementType;
 
 type TabKey = "SHOP" | "POS" | "KHATA" | "CNIC";
 type RoleKey = "OWNER" | "ADMIN" | "MANAGER" | "STAFF" | "CUSTOMER";
@@ -30,7 +38,8 @@ const DEFAULT_WEB_URL =
   process.env.EXPO_PUBLIC_WEB_URL || "https://kkgs-dukaan.vercel.app";
 
 export default function App() {
-  const [mode, setMode] = useState<"WEB" | "OFFLINE">("WEB");
+  const [showPreloader, setShowPreloader] = useState(true);
+  const [mode, setMode] = useState<"NATIVE" | "WEB">("NATIVE");
   const [portalUrl, setPortalUrl] = useState(DEFAULT_WEB_URL);
   const [urlInput, setUrlInput] = useState(DEFAULT_WEB_URL);
   const [showUrlBar, setShowUrlBar] = useState(false);
@@ -45,7 +54,16 @@ export default function App() {
   const [parchiTab, setParchiTab] = useState<"MATCHED" | "REMAINING">("MATCHED");
   const [couponCode, setCouponCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>("COD");
-  const [orderNotice, setOrderNotice] = useState<string | null>(null);
+  const [manualTxRef, setManualTxRef] = useState("");
+  const [lastOrder, setLastOrder] = useState<{
+    code: string;
+    totalLabel: string;
+    method: PaymentMethodType;
+    txRef: string;
+  } | null>(null);
+  const [newsletterContact, setNewsletterContact] = useState("");
+  const [newsletterDone, setNewsletterDone] = useState(false);
+  const [khataConfirmed, setKhataConfirmed] = useState(false);
   const [role, setRole] = useState<RoleKey>("CUSTOMER");
 
   const pulseAnim = useRef(new Animated.Value(1)).current;
@@ -93,15 +111,20 @@ export default function App() {
     <SafeAreaView style={styles.root}>
       <StatusBar style="light" backgroundColor={KKGS_THEME.pine} />
 
+      {showPreloader ? (
+        <NativeTarazuPreloader onDone={() => setShowPreloader(false)} />
+      ) : null}
+
       {/* Top Mode & Server Switcher Strip */}
       <View style={styles.topStrip}>
         <View style={styles.rowGap}>
           <View style={styles.logoBadge}>
             <Text style={styles.logoText}>KKGS</Text>
           </View>
-          <Text style={styles.stripTitle}>
-            {mode === "WEB" ? "1:1 Live Web Portal" : "Offline Native Mode"}
-          </Text>
+          <View>
+            <Text style={styles.stripTitle}>KKGS Portal</Text>
+            <Text style={styles.stripSub}>Kamran Karyana General Store</Text>
+          </View>
         </View>
         <View style={styles.rowGap}>
           {mode === "WEB" ? (
@@ -115,12 +138,12 @@ export default function App() {
           <Pressable
             onPress={() => {
               setWebError(false);
-              setMode((m) => (m === "WEB" ? "OFFLINE" : "WEB"));
+              setMode((m) => (m === "NATIVE" ? "WEB" : "NATIVE"));
             }}
             style={styles.stripBtn}
           >
             <Text style={styles.stripBtnText}>
-              {mode === "WEB" ? "Offline Mode" : "1:1 Web"}
+              {mode === "NATIVE" ? "1:1 WebView" : "Native App"}
             </Text>
           </Pressable>
         </View>
@@ -181,7 +204,7 @@ export default function App() {
                 style={{ marginTop: 12 }}
               />
               <Text style={[styles.itemSub, { marginTop: 8 }]}>
-                Loading Kamran Karyana General Store...
+                Loading KKGS Portal...
               </Text>
             </View>
           ) : null}
@@ -190,7 +213,8 @@ export default function App() {
         <View style={styles.errorContainer}>
           <Text style={styles.cardTitle}>Portal Server Unreachable</Text>
           <Text style={[styles.itemSub, { textAlign: "center", marginBottom: 14 }]}>
-            Could not reach {portalUrl}. Tap URL above to set your deployed Vercel or local LAN URL, or use Offline Mode below.
+            Could not reach {portalUrl}. Tap URL above to set your deployed Vercel
+            or local LAN URL, or switch to Native App.
           </Text>
           <View style={styles.rowGap}>
             <Pressable
@@ -205,9 +229,9 @@ export default function App() {
             </Pressable>
             <Pressable
               style={styles.pillBtn}
-              onPress={() => setMode("OFFLINE")}
+              onPress={() => setMode("NATIVE")}
             >
-              <Text style={styles.pillText}>Open Offline Mode</Text>
+              <Text style={styles.pillText}>Back to Native App</Text>
             </Pressable>
           </View>
         </View>
@@ -224,6 +248,33 @@ export default function App() {
           <ScrollView contentContainerStyle={styles.scrollContent}>
             {tab === "SHOP" ? (
               <View style={styles.sectionStack}>
+                {/* Rashan Quick Pack */}
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>Monthly Rashan Pack</Text>
+                  <Text style={styles.itemSub}>
+                    1-tap staples bundle (Atta, Rice, Sugar, Oil, Tea)
+                  </Text>
+                  <Pressable
+                    style={[styles.primaryBtn, { marginTop: 8 }]}
+                    onPress={() => {
+                      Vibration.vibrate(15);
+                      setCart((prev) => ({
+                        ...prev,
+                        atta: (prev.atta ?? 0) + 1,
+                        rice: (prev.rice ?? 0) + 2,
+                        sugar: (prev.sugar ?? 0) + 2,
+                        oil: (prev.oil ?? 0) + 1,
+                        tea: (prev.tea ?? 0) + 1,
+                      }));
+                    }}
+                  >
+                    <Text style={styles.primaryBtnText}>
+                      Add Rs 3,660 Starter Rashan Pack
+                    </Text>
+                  </Pressable>
+                </View>
+
+                {/* Parchi Quick-Order & Remaining Items Alternatives */}
                 <View style={styles.card}>
                   <Text style={styles.cardTitle}>
                     Parchi Quick-Order &amp; Alternatives
@@ -278,6 +329,7 @@ export default function App() {
                             <Pressable
                               style={styles.primaryBtn}
                               onPress={() => {
+                                Vibration.vibrate(15);
                                 setCart((prev) => {
                                   const next = { ...prev };
                                   for (const m of parchi.matched) {
@@ -301,19 +353,20 @@ export default function App() {
                                 {missing} (Not in stock)
                               </Text>
                               <Text style={styles.itemSub}>
-                                Tap an alternative to add:
+                                Alternatives (tap to add):
                               </Text>
                               <View style={[styles.rowGap, { marginTop: 6, flexWrap: "wrap" }]}>
                                 {MOBILE_CATALOG.slice(5, 7).map((alt) => (
                                   <Pressable
                                     key={alt.id}
                                     style={styles.pillBtn}
-                                    onPress={() =>
+                                    onPress={() => {
+                                      Vibration.vibrate(15);
                                       setCart((prev) => ({
                                         ...prev,
                                         [alt.id]: (prev[alt.id] ?? 0) + 1,
-                                      }))
-                                    }
+                                      }));
+                                    }}
                                   >
                                     <Text style={styles.pillText}>
                                       + {alt.name} ({formatMobilePkr(alt.unitPricePaisa)})
@@ -342,12 +395,13 @@ export default function App() {
                       </View>
                       <Pressable
                         style={styles.pillBtnActive}
-                        onPress={() =>
+                        onPress={() => {
+                          Vibration.vibrate(10);
                           setCart((prev) => ({
                             ...prev,
                             [item.id]: (prev[item.id] ?? 0) + 1,
-                          }))
-                        }
+                          }));
+                        }}
                       >
                         <Text style={styles.pillTextActive}>
                           Add {cart[item.id] ? `(${cart[item.id]})` : ""}
@@ -367,7 +421,7 @@ export default function App() {
                       onChangeText={setCouponCode}
                       placeholder="Coupon code (try KKGS10)"
                       placeholderTextColor={KKGS_THEME.inkMuted}
-                      style={[styles.input, { marginTop: 8 }]}
+                      style={[styles.input, { marginTop: 6 }]}
                     />
                     <View style={[styles.rowGap, { marginTop: 10, flexWrap: "wrap" }]}>
                       {PAYMENT_METHODS.map((m) => (
@@ -390,13 +444,29 @@ export default function App() {
                         </Pressable>
                       ))}
                     </View>
+                    {paymentMethod === "EASYPAISA" ||
+                    paymentMethod === "JAZZCASH" ||
+                    paymentMethod === "BANK_TRANSFER" ? (
+                      <TextInput
+                        value={manualTxRef}
+                        onChangeText={setManualTxRef}
+                        placeholder="Enter TID / Bank Ref (verified manually)"
+                        placeholderTextColor={KKGS_THEME.inkMuted}
+                        style={[styles.input, { marginTop: 8 }]}
+                      />
+                    ) : null}
                     <Pressable
                       style={[styles.primaryBtn, { marginTop: 12 }]}
                       onPress={() => {
-                        setOrderNotice(
-                          `Order placed via ${PAYMENT_METHOD_META[paymentMethod].label} (${formatMobilePkr(netTotalPaisa)})`
-                        );
+                        Vibration.vibrate(25);
+                        setLastOrder({
+                          code: `TRK-${Date.now().toString().slice(-4)}`,
+                          totalLabel: formatMobilePkr(netTotalPaisa),
+                          method: paymentMethod,
+                          txRef: manualTxRef.trim(),
+                        });
                         setCart({});
+                        setManualTxRef("");
                       }}
                     >
                       <Text style={styles.primaryBtnText}>Confirm Order</Text>
@@ -404,36 +474,95 @@ export default function App() {
                   </View>
                 ) : null}
 
-                {orderNotice ? (
-                  <View style={styles.successBox}>
-                    <Text style={styles.successText}>{orderNotice}</Text>
+                {lastOrder ? (
+                  <View style={styles.sectionStack}>
+                    <NativeManualPaymentSequence
+                      methodLabel={PAYMENT_METHOD_META[lastOrder.method].label}
+                      totalLabel={lastOrder.totalLabel}
+                      txRef={lastOrder.txRef || undefined}
+                      isKhata={lastOrder.method === "KHATA"}
+                    />
+                    <NativeOrderTruckSequence
+                      orderCode={lastOrder.code}
+                      totalLabel={lastOrder.totalLabel}
+                    />
                   </View>
                 ) : null}
+
+                {/* Newsletter Signup */}
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>KKGS Alerts &amp; Newsletter</Text>
+                  <Text style={styles.itemSub}>
+                    Cart reminders, payment pending, order ready &amp; live sales.
+                  </Text>
+                  <View style={[styles.rowGap, { marginTop: 8 }]}>
+                    <TextInput
+                      value={newsletterContact}
+                      onChangeText={setNewsletterContact}
+                      placeholder="Email or WhatsApp (03xx...)"
+                      placeholderTextColor={KKGS_THEME.inkMuted}
+                      style={[styles.input, { flex: 1 }]}
+                    />
+                    <Pressable
+                      style={styles.pillBtnActive}
+                      onPress={() => {
+                        if (newsletterContact.trim()) {
+                          Vibration.vibrate(15);
+                          setNewsletterDone(true);
+                          setNewsletterContact("");
+                        }
+                      }}
+                    >
+                      <Text style={styles.pillTextActive}>Join</Text>
+                    </Pressable>
+                  </View>
+                  {newsletterDone ? (
+                    <Text style={[styles.successText, { marginTop: 6 }]}>
+                      Subscribed to KKGS Portal alerts!
+                    </Text>
+                  ) : null}
+                </View>
               </View>
             ) : null}
 
             {tab === "POS" ? (
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>Counter POS Quick Summary</Text>
-                <Text style={styles.itemSub}>
-                  Offline-ready mobile counter mode. Use Storefront tab to add
-                  items and select Easypaisa, JazzCash, Bank Transfer, COD,
-                  Pickup, or Khata.
-                </Text>
-                <Text style={[styles.kpiValue, { marginTop: 12 }]}>
-                  {formatMobilePkr(netTotalPaisa)}
-                </Text>
+              <View style={styles.sectionStack}>
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>Counter POS Quick Summary</Text>
+                  <Text style={styles.itemSub}>
+                    Offline-ready mobile counter mode with integer paisa math.
+                  </Text>
+                  <Text style={[styles.kpiValue, { marginTop: 12 }]}>
+                    {formatMobilePkr(netTotalPaisa)}
+                  </Text>
+                </View>
               </View>
             ) : null}
 
             {tab === "KHATA" ? (
               <View style={styles.sectionStack}>
                 <View style={styles.card}>
-                  <Text style={styles.cardTitle}>Khata &amp; Notifications</Text>
-                  <Text style={styles.kpiValue}>Rs 4,500</Text>
-                  <Text style={styles.itemSub}>
-                    Manual partial payments confirmed by Admin, Manager, or Owner.
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <View>
+                      <Text style={styles.cardTitle}>Khata &amp; Notifications</Text>
+                      <Text style={styles.kpiValue}>Rs 4,500</Text>
+                    </View>
+                    {khataConfirmed ? <NativeRubberStamp label="WASOOL" /> : null}
+                  </View>
+                  <Text style={[styles.itemSub, { marginTop: 6 }]}>
+                    Confirmed manually after partial payment added manually by Admin, Manager, or Owner.
                   </Text>
+                  <Pressable
+                    style={[styles.primaryBtn, { marginTop: 10 }]}
+                    onPress={() => {
+                      Vibration.vibrate(20);
+                      setKhataConfirmed(true);
+                    }}
+                  >
+                    <Text style={styles.primaryBtnText}>
+                      {khataConfirmed ? "Partial Payment Confirmed" : "Confirm Manual Partial Payment"}
+                    </Text>
+                  </Pressable>
                 </View>
                 <View style={styles.card}>
                   <Text style={styles.itemTitle}>
@@ -477,7 +606,7 @@ export default function App() {
                 <View style={styles.cnicCard}>
                   <View style={styles.cnicHeader}>
                     <Text style={styles.cnicHeaderTitle}>
-                      KAMRAN KARYANA GENERAL STORE (KKGS)
+                      KKGS PORTAL · KAMRAN KARYANA GENERAL STORE
                     </Text>
                     <Text style={styles.cnicRole}>{role}</Text>
                   </View>
@@ -548,7 +677,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  stripTitle: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
+  stripTitle: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
+  stripSub: { color: "rgba(255,255,255,0.75)", fontSize: 9 },
   stripBtn: {
     borderRadius: 6,
     borderWidth: 1,
@@ -665,13 +795,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
   },
-  successBox: {
-    backgroundColor: "#E8F5EE",
-    borderColor: KKGS_THEME.emerald,
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-  },
   successText: { color: KKGS_THEME.emerald, fontWeight: "700", fontSize: 12 },
   kpiValue: { color: KKGS_THEME.pine, fontWeight: "900", fontSize: 24 },
   cnicCard: {
@@ -688,7 +811,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  cnicHeaderTitle: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  cnicHeaderTitle: { color: "#FFFFFF", fontSize: 9, fontWeight: "800" },
   cnicRole: { color: "#F5D67B", fontSize: 10, fontWeight: "900" },
   cnicBody: { padding: 16 },
   cnicLabel: { color: KKGS_THEME.inkMuted, fontSize: 9, fontWeight: "700" },

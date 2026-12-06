@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "KKGS Dukaan",
+    "name": "KKGS Portal",
     "slug": "kkgs-dukaan",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -21,7 +21,10 @@
       ]
     },
     "extra": {
-      "shopName": "Kamran Karyana General Store (KKGS)"
+      "shopName": "KKGS Portal — Kamran Karyana General Store",
+      "eas": {
+        "projectId": "d5a21953-811f-4959-9a53-3d85201e9a25"
+      }
     }
   }
 }

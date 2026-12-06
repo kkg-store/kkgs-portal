@@ -48,7 +48,7 @@ adb devices
 - **Option B: Capacitor (Wrap this Next.js / Web App into a Native Android APK)**
   ```powershell
   pnpm add @capacitor/core @capacitor/cli @capacitor/android
-  npx cap init "KKGS Dukaan" "pk.kkgs.dukaan"
+  npx cap init "KKGS Portal" "pk.kkgs.dukaan"
   npx cap add android
   npx cap open android  # Or build directly via ./gradlew assembleRelease
   ```

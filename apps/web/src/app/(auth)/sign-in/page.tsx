@@ -163,7 +163,7 @@ export default function SignInPage() {
           className="inline-flex items-center gap-2 text-sm font-bold text-[var(--ink)]"
         >
           <PixelSprite name="shop-front" size={20} animate={false} />
-          <span>KKGS Dukaan</span>
+          <span>KKGS Portal</span>
         </Link>
         <LanguageSwitcher />
       </div>
@@ -215,7 +215,7 @@ export default function SignInPage() {
                 ? "Set a new password"
                 : stage === "SUCCESS"
                 ? "Verified — opening workspace"
-                : "Sign in to KKGS Dukaan"}
+                : "Sign in to KKGS Portal"}
             </h1>
             <p className="text-xs text-[var(--ink-muted)]">
               {stage === "CREDENTIALS"
