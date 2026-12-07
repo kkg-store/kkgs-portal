@@ -17,6 +17,7 @@ import {
   NativeCartPop,
   NativeChaiDoodle,
   NativeSkeletonList,
+  NativeTarazuCartTilt,
   NativeTarazuPreloader,
 } from "./src/components/MobileAnimations";
 import { PortalModals } from "./src/components/Modals";
@@ -232,6 +233,7 @@ function PortalShell() {
               LIVE SALE · Code KKGS10 for 10% OFF Rashan
               {cartCount > 0 ? ` · Cart (${cartCount})` : ""}
             </Text>
+            <NativeTarazuCartTilt count={cartCount} />
           </View>
 
           {/* Role View Switcher (Customer / Staff / Admin-Mgr / Owner) */}

@@ -922,3 +922,89 @@ export function PinShakeDots({
     </motion.div>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* 5 EYE-CATCHING BAZAAR MICROINTERACTIONS                                    */
+/* -------------------------------------------------------------------------- */
+
+export function MagneticTarazuCartBeam({ count }: { count: number }) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.div
+      key={count}
+      initial={effectiveMode === "OFF" ? false : { rotate: -14 }}
+      animate={{ rotate: [0, 8, -3, 0] }}
+      transition={{ duration: 0.55, ease: "easeOut" }}
+      className="inline-flex items-center gap-1"
+      aria-hidden="true"
+    >
+      <svg width="20" height="16" viewBox="0 0 20 16" fill="none">
+        <line x1="2" y1="5" x2="18" y2="5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <line x1="10" y1="2" x2="10" y2="14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="3" cy="8" r="2" fill="#D94E28" />
+        <circle cx="17" cy="8" r="2" fill="#D94E28" />
+      </svg>
+    </motion.div>
+  );
+}
+
+export function RupeeCoin3DFlip({ label = "Rs" }: { label?: string }) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.span
+      animate={effectiveMode === "FULL" ? { rotateY: [0, 360] } : {}}
+      transition={{ repeat: Infinity, duration: 2.6, ease: "linear" }}
+      style={{ display: "inline-flex", transformStyle: "preserve-3d" }}
+      className="h-6 w-6 items-center justify-center rounded-full border-2 border-[#B88B38] bg-[#FDF6E7] text-[10px] font-black text-[#7A5B12] shadow-sm"
+    >
+      {label}
+    </motion.span>
+  );
+}
+
+export function ParchiNibBadge({ active }: { active: boolean }) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.span
+      animate={active && effectiveMode === "FULL" ? { x: [0, 3, -1, 0], y: [0, -2, 0] } : {}}
+      transition={{ repeat: Infinity, duration: 0.9 }}
+      className="inline-flex items-center gap-1 rounded-full bg-[#FDF6E7] px-2.5 py-0.5 text-[10px] font-black text-[#7A5B12] border border-[#B88B38]/40"
+    >
+      ✒ {active ? "Transcribing Parchi..." : "Parchi Ready"}
+    </motion.span>
+  );
+}
+
+export function LivingShelfProductCard({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.div
+      whileHover={effectiveMode === "OFF" ? undefined : { y: -5, scale: 1.015 }}
+      whileTap={effectiveMode === "OFF" ? undefined : { scale: 0.985 }}
+      transition={{ type: "spring", stiffness: 360, damping: 24 }}
+      className={`group relative overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] transition-shadow hover:border-[var(--kkgs-pine)] hover:shadow-md ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function ChaiInkBloomBadge({ label }: { label: string }) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.span
+      initial={effectiveMode === "OFF" ? false : { scale: 0.85, opacity: 0.7 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ type: "spring", stiffness: 400, damping: 18 }}
+      className="inline-flex items-center rounded-full bg-[#D94E28] px-2 py-0.5 text-[10px] font-black text-white shadow-sm"
+    >
+      {label}
+    </motion.span>
+  );
+}

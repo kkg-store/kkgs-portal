@@ -11,7 +11,9 @@ import {
   NativeOrderCelebration,
   NativeOrderTruckSequence,
   NativeParchiSlip,
+  NativeProductThumb,
   NativeRashanThailaMeter,
+  NativeRupeeCoin3DFlip,
   NativeTimeGreeting,
 } from "../components/MobileAnimations";
 import { PAYMENT_METHODS } from "../data/catalog";
@@ -296,6 +298,7 @@ export function ShopScreen() {
           const qty = cart[item.id] ?? 0;
           return (
             <View key={item.id} style={s.listRow}>
+              <NativeProductThumb id={item.id} unit={item.unit} />
               <View style={{ flex: 1 }}>
                 <Text style={s.itemTitle}>{item.name}</Text>
                 <Text style={s.itemSub}>
@@ -341,10 +344,15 @@ export function ShopScreen() {
             Checkout · {formatPkr(paisa(netTotalPaisa))}
           </Text>
           {discountPaisa > 0 ? (
-            <NativeCouponTicketPeel
-              code={upperCoupon}
-              discountLabel={`−${formatPkr(paisa(discountPaisa))}`}
-            />
+            <View style={[s.rowGap, { marginTop: 6 }]}>
+              <NativeRupeeCoin3DFlip />
+              <View style={{ flex: 1 }}>
+                <NativeCouponTicketPeel
+                  code={upperCoupon}
+                  discountLabel={`−${formatPkr(paisa(discountPaisa))}`}
+                />
+              </View>
+            </View>
           ) : null}
           <View style={[s.stack, { marginTop: 8 }]}>
             <TextInput

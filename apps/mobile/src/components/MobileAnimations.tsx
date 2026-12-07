@@ -723,6 +723,65 @@ export function NativeSkeletonList({ rows = 3 }: { rows?: number }) {
   );
 }
 
+const PACKSHOT_PALETTE: Record<string, { bg: string; fg: string; badge: string }> = {
+  rice: { bg: "#E8F5EE", fg: "#2F7A5C", badge: "BASMATI" },
+  sugar: { bg: "#EEF4FA", fg: "#2C5E8A", badge: "SUGAR" },
+  oil: { bg: "#FDF6E7", fg: "#D97706", badge: "OIL 1L" },
+  atta: { bg: "#F7EFE2", fg: "#8B5A2B", badge: "ATTA" },
+  tea: { bg: "#FCECE9", fg: "#B83A2D", badge: "TEA" },
+  soap: { bg: "#FCE8EC", fg: "#C0264B", badge: "SOAP" },
+  surf: { bg: "#E6F4FA", fg: "#0284C7", badge: "BRITE" },
+  dal: { bg: "#FEF3C7", fg: "#B45309", badge: "DAAL" },
+  milk: { bg: "#EFF6FF", fg: "#1D4ED8", badge: "MILK" },
+  ghee: { bg: "#FFF7ED", fg: "#D94E28", badge: "GHEE" },
+};
+
+export function NativeProductThumb({ id, unit }: { id: string; unit: string }) {
+  const pal = PACKSHOT_PALETTE[id] ?? { bg: "#F1EADF", fg: "#243B37", badge: "KKGS" };
+  return (
+    <View style={[styles.thumbBox, { backgroundColor: pal.bg, borderColor: pal.fg }]}>
+      <View style={[styles.thumbPack, { backgroundColor: pal.fg }]}>
+        <Text style={styles.thumbBadge}>{pal.badge}</Text>
+      </View>
+      <Text style={[styles.thumbUnit, { color: pal.fg }]}>{unit.toUpperCase()}</Text>
+    </View>
+  );
+}
+
+export function NativeTarazuCartTilt({ count }: { count: number }) {
+  const tilt = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (count === 0) return;
+    tilt.setValue(-1);
+    Animated.sequence([
+      Animated.timing(tilt, { toValue: 0.6, duration: 180, useNativeDriver: true }),
+      Animated.spring(tilt, { toValue: 0, friction: 4, useNativeDriver: true }),
+    ]).start();
+  }, [count, tilt]);
+  const rotate = tilt.interpolate({ inputRange: [-1, 1], outputRange: ["-14deg", "14deg"] });
+  return (
+    <Animated.View style={[styles.miniBeam, { transform: [{ rotate }] }]}>
+      <View style={styles.miniPan} />
+      <View style={styles.miniPan} />
+    </Animated.View>
+  );
+}
+
+export function NativeRupeeCoin3DFlip() {
+  const spin = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(spin, { toValue: 1, duration: 2200, useNativeDriver: true })
+    ).start();
+  }, [spin]);
+  const rotateY = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] });
+  return (
+    <Animated.View style={[styles.coin3d, { transform: [{ rotateY }] }]}>
+      <Text style={styles.coin3dText}>Rs</Text>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
   preloaderBackdrop: {
     ...StyleSheet.absoluteFillObject,
@@ -1018,4 +1077,38 @@ const styles = StyleSheet.create({
   skelLineLg: { height: 14, width: "65%", borderRadius: 6, backgroundColor: KKGS_THEME.mutedBg },
   skelLineMd: { height: 10, width: "85%", borderRadius: 6, backgroundColor: KKGS_THEME.mutedBg },
   skelLineSm: { height: 10, width: "45%", borderRadius: 6, backgroundColor: KKGS_THEME.mutedBg },
+  thumbBox: {
+    width: 54,
+    height: 54,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 4,
+    marginRight: 10,
+  },
+  thumbPack: { borderRadius: 6, paddingHorizontal: 5, paddingVertical: 3 },
+  thumbBadge: { color: "#FFFFFF", fontSize: 8, fontWeight: "900" },
+  thumbUnit: { fontSize: 8, fontWeight: "800", marginTop: 3 },
+  miniBeam: {
+    width: 24,
+    height: 3,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 2,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  miniPan: { width: 5, height: 5, borderRadius: 99, backgroundColor: KKGS_THEME.brass, marginTop: 4 },
+  coin3d: {
+    width: 24,
+    height: 24,
+    borderRadius: 99,
+    borderWidth: 1.5,
+    borderColor: "#B88B38",
+    backgroundColor: "#FDF6E7",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  coin3dText: { fontSize: 9, fontWeight: "900", color: "#7A5B12" },
 });
