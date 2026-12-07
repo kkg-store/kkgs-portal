@@ -759,20 +759,33 @@ export function RashanThailaMeter({
   filledCount: number;
   targetCount?: number;
 }) {
-  const pct = Math.min(100, Math.round((filledCount / targetCount) * 100));
+  const safeTarget = Math.max(1, targetCount);
+  const pct = Math.min(100, Math.round((filledCount / safeTarget) * 100));
   const { effectiveMode } = useMotion();
+
+  const tone =
+    pct === 0
+      ? { bar: "bg-zinc-500", text: "text-zinc-400" }
+      : pct < 50
+        ? { bar: "bg-[var(--accent-orange)]", text: "text-[#FDBA74]" }
+        : pct < 100
+          ? { bar: "bg-amber-400", text: "text-amber-300" }
+          : { bar: "bg-emerald-500", text: "text-emerald-400" };
+
   return (
     <div className="mt-2 space-y-1">
-      <div className="flex items-center justify-between text-[11px] font-bold text-[var(--ink-secondary)]">
-        <span>Rashan Thaila Fill</span>
-        <span>{pct}%</span>
+      <div className="flex items-center justify-between text-[11px] font-bold">
+        <span className="text-zinc-300">
+          Rashan Thaila Fill{filledCount > 0 ? ` (${filledCount}/${safeTarget})` : ""}
+        </span>
+        <span className={`transition-colors duration-300 ${tone.text}`}>{pct}%</span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--muted-bg)]">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
         <motion.div
           initial={false}
           animate={{ width: `${pct}%` }}
           transition={effectiveMode === "OFF" ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 24 }}
-          className="h-full rounded-full bg-[var(--kkgs-pine)]"
+          className={`h-full rounded-full transition-colors duration-300 ${tone.bar}`}
         />
       </div>
     </div>
