@@ -20,7 +20,7 @@ export const INITIAL_SETTINGS: ShopSettings = {
   easypaisaNumber: "0345-8421900",
   jazzcashNumber: "0300-8421900",
   bankIban: "PK36MEZN0002110104829101",
-  apiBaseUrl: process.env.EXPO_PUBLIC_API_URL || "https://kkgs-dukaan.vercel.app",
+  apiBaseUrl: process.env.EXPO_PUBLIC_API_URL || "https://kkgs-portal.vercel.app",
   language: "en",
   onboardingDone: true,
 };

@@ -172,7 +172,7 @@ function PortalShell() {
           <TextInput
             value={urlInput}
             onChangeText={setUrlInput}
-            placeholder="https://kkgs-dukaan.vercel.app"
+            placeholder="https://kkgs-portal.vercel.app"
             autoCapitalize="none"
             style={[styles.input, { flex: 1 }]}
           />

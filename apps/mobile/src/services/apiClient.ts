@@ -1,5 +1,5 @@
 const DEFAULT_API_BASE =
-  process.env.EXPO_PUBLIC_API_URL || "https://kkgs-dukaan.vercel.app";
+  process.env.EXPO_PUBLIC_API_URL || "https://kkgs-portal.vercel.app";
 
 export interface ApiResponse<T = unknown> {
   ok: boolean;
