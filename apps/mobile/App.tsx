@@ -13,7 +13,11 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { WebView } from "react-native-webview";
-import { NativeTarazuPreloader } from "./src/components/MobileAnimations";
+import {
+  NativeCartPop,
+  NativeChaiDoodle,
+  NativeTarazuPreloader,
+} from "./src/components/MobileAnimations";
 import { PortalModals } from "./src/components/Modals";
 import { BackofficeScreen } from "./src/screens/BackofficeScreen";
 import { KhataScreen } from "./src/screens/KhataScreen";
@@ -49,6 +53,8 @@ function PortalShell() {
   } = usePortal();
 
   const [showPreloader, setShowPreloader] = useState(true);
+  const [logoTaps, setLogoTaps] = useState(0);
+  const [chaiBreak, setChaiBreak] = useState(false);
   const [webMode, setWebMode] = useState(false);
   const [portalUrl, setPortalUrl] = useState(settings.apiBaseUrl);
   const [urlInput, setUrlInput] = useState(settings.apiBaseUrl);
@@ -100,9 +106,19 @@ function PortalShell() {
       {/* Top Header */}
       <View style={styles.topStrip}>
         <View style={styles.rowGap}>
-          <View style={styles.logoBadge}>
+          <Pressable
+            onPress={() => {
+              const next = logoTaps + 1;
+              setLogoTaps(next);
+              if (next >= 7) {
+                setChaiBreak((b) => !b);
+                setLogoTaps(0);
+              }
+            }}
+            style={styles.logoBadge}
+          >
             <Text style={styles.logoText}>KKGS</Text>
-          </View>
+          </Pressable>
           <View>
             <Text style={styles.stripTitle}>KKGS Portal</Text>
             <Text style={styles.stripSub}>
@@ -211,6 +227,11 @@ function PortalShell() {
           </View>
 
           <ScrollView contentContainerStyle={styles.scrollContent}>
+            {chaiBreak ? (
+              <View style={{ marginBottom: 12 }}>
+                <NativeChaiDoodle label="Chai Break Easter Egg Unlocked! Use code CHAI100 for Rs 100 OFF" />
+              </View>
+            ) : null}
             {section === "SHOP" ? <ShopScreen /> : null}
             {section === "POS" ? <PosScreen /> : null}
             {section === "OPS" ? <OpsScreen /> : null}
@@ -228,22 +249,33 @@ function PortalShell() {
 
           {/* 5-Tab Bottom Bar */}
           <View style={styles.tabBar}>
-            {TABS.map((t) => (
-              <Pressable
-                key={t.key}
-                onPress={() => setSection(t.key)}
-                style={[styles.tabBtn, section === t.key && styles.tabBtnActive]}
-              >
-                <Text
-                  style={[
-                    styles.tabText,
-                    section === t.key && styles.tabTextActive,
-                  ]}
+            {TABS.map((t) => {
+              const labelText =
+                t.key === "SHOP" && cartCount > 0 ? `Shop (${cartCount})` : t.label;
+              const btn = (
+                <Pressable
+                  key={t.key}
+                  onPress={() => setSection(t.key)}
+                  style={[styles.tabBtn, section === t.key && styles.tabBtnActive]}
                 >
-                  {t.label}
-                </Text>
-              </Pressable>
-            ))}
+                  <Text
+                    style={[
+                      styles.tabText,
+                      section === t.key && styles.tabTextActive,
+                    ]}
+                  >
+                    {labelText}
+                  </Text>
+                </Pressable>
+              );
+              return t.key === "SHOP" ? (
+                <View key={t.key} style={{ flex: 1 }}>
+                  <NativeCartPop count={cartCount}>{btn}</NativeCartPop>
+                </View>
+              ) : (
+                btn
+              );
+            })}
           </View>
         </View>
       )}

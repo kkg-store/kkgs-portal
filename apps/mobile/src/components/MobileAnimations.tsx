@@ -388,6 +388,120 @@ export function NativeParchiSlip({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function NativeChaiDoodle({ label = "Chai Break · Garam Chai!" }: { label?: string }) {
+  const steam = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(steam, { toValue: 1, duration: 1200, useNativeDriver: true }),
+        Animated.timing(steam, { toValue: 0, duration: 1200, useNativeDriver: true }),
+      ])
+    ).start();
+  }, [steam]);
+  const translateY = steam.interpolate({ inputRange: [0, 1], outputRange: [2, -5] });
+  const opacity = steam.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.4, 1, 0.4] });
+  return (
+    <View style={styles.chaiBox}>
+      <Animated.Text style={[styles.chaiSteam, { opacity, transform: [{ translateY }] }]}>
+        ~ ~ ~
+      </Animated.Text>
+      <View style={styles.chaiCup}>
+        <Text style={styles.chaiCupText}>CHAI</Text>
+      </View>
+      <Text style={styles.chaiLabel}>{label}</Text>
+    </View>
+  );
+}
+
+export function NativeMemberCard({
+  name,
+  role,
+  phone,
+  khataLabel,
+  onOpenKhata,
+}: {
+  name: string;
+  role: string;
+  phone: string;
+  khataLabel: string;
+  onOpenKhata: () => void;
+}) {
+  const [tapCount, setTapCount] = useState(0);
+  const [vipUnlocked, setVipUnlocked] = useState(false);
+  const shimmer = useRef(new Animated.Value(1)).current;
+
+  const handleTap = () => {
+    Vibration.vibrate(12);
+    Animated.sequence([
+      Animated.timing(shimmer, { toValue: 0.96, duration: 90, useNativeDriver: true }),
+      Animated.spring(shimmer, { toValue: 1, friction: 5, useNativeDriver: true }),
+    ]).start();
+    const next = tapCount + 1;
+    setTapCount(next);
+    if (next >= 3 && !vipUnlocked) {
+      Vibration.vibrate([0, 30, 60, 40]);
+      setVipUnlocked(true);
+    }
+  };
+
+  return (
+    <Pressable onPress={handleTap}>
+      <Animated.View style={[styles.memberCard, { transform: [{ scale: shimmer }] }]}>
+        <View style={styles.rowBetween}>
+          <View>
+            <Text style={styles.memberBrand}>KKGS PORTAL · MOHALLA CARD</Text>
+            <Text style={styles.memberName}>{name}</Text>
+          </View>
+          <View style={styles.memberRolePill}>
+            <Text style={styles.memberRoleText}>{role}</Text>
+          </View>
+        </View>
+        <View style={[styles.rowBetween, { marginTop: 12 }]}>
+          <View>
+            <Text style={styles.memberMeta}>ID: KKGS-VIP-4821 · {phone}</Text>
+            <Text style={styles.memberKhata}>Khata Balance: {khataLabel}</Text>
+          </View>
+          <Pressable style={styles.memberKhataBtn} onPress={onOpenKhata}>
+            <Text style={styles.memberKhataBtnText}>Open Khata</Text>
+          </Pressable>
+        </View>
+        {vipUnlocked ? (
+          <View style={styles.vipBanner}>
+            <Text style={styles.vipText}>
+              MOHALLA VIP UNLOCKED · Free Dhaniya &amp; Mirchi on Rashan!
+            </Text>
+          </View>
+        ) : (
+          <Text style={styles.memberHint}>Tap card 3x for Mohalla VIP surprise</Text>
+        )}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+export function NativeOrderCelebration({ code }: { code: string }) {
+  const pop = useRef(new Animated.Value(0.8)).current;
+  useEffect(() => {
+    Animated.spring(pop, { toValue: 1, friction: 4, useNativeDriver: true }).start();
+  }, [pop, code]);
+  return (
+    <Animated.View style={[styles.celebBox, { transform: [{ scale: pop }] }]}>
+      <Text style={styles.celebTitle}>Shukriya! Order #{code} Confirmed</Text>
+      <Text style={styles.celebSub}>Bismillah · Packing shuru ho gayi hai!</Text>
+    </Animated.View>
+  );
+}
+
+export function NativeCartPop({ count, children }: { count: number; children: React.ReactNode }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (count === 0) return;
+    scale.setValue(0.88);
+    Animated.spring(scale, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }).start();
+  }, [count, scale]);
+  return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
+}
+
 const styles = StyleSheet.create({
   preloaderBackdrop: {
     ...StyleSheet.absoluteFillObject,
@@ -569,4 +683,68 @@ const styles = StyleSheet.create({
     borderColor: KKGS_THEME.brass,
     padding: 10,
   },
+  chaiBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#FDF6E7",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: KKGS_THEME.brass,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  chaiSteam: { fontSize: 12, fontWeight: "900", color: KKGS_THEME.brass },
+  chaiCup: {
+    backgroundColor: KKGS_THEME.pine,
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+  },
+  chaiCupText: { color: "#FFFFFF", fontSize: 9, fontWeight: "900" },
+  chaiLabel: { fontSize: 11, fontWeight: "800", color: KKGS_THEME.ink, flex: 1 },
+  memberCard: {
+    backgroundColor: KKGS_THEME.pine,
+    borderRadius: 18,
+    padding: 16,
+    borderWidth: 1.5,
+    borderColor: KKGS_THEME.brass,
+  },
+  memberBrand: { color: "#C8D7D3", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  memberName: { color: "#FFFFFF", fontSize: 18, fontWeight: "900", marginTop: 2 },
+  memberRolePill: {
+    backgroundColor: KKGS_THEME.brass,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  memberRoleText: { color: "#FFFFFF", fontSize: 10, fontWeight: "900" },
+  memberMeta: { color: "#C8D7D3", fontSize: 11 },
+  memberKhata: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", marginTop: 2 },
+  memberKhataBtn: {
+    backgroundColor: "rgba(255,255,255,0.18)",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  memberKhataBtnText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  memberHint: { color: "#9BB2AC", fontSize: 10, marginTop: 10 },
+  vipBanner: {
+    marginTop: 10,
+    backgroundColor: "#FDF6E7",
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  vipText: { color: "#7A5B12", fontSize: 11, fontWeight: "900" },
+  celebBox: {
+    backgroundColor: "#E8F5EE",
+    borderColor: KKGS_THEME.emerald,
+    borderWidth: 1.5,
+    borderRadius: 14,
+    padding: 12,
+    alignItems: "center",
+  },
+  celebTitle: { color: KKGS_THEME.emerald, fontSize: 14, fontWeight: "900" },
+  celebSub: { color: KKGS_THEME.pine, fontSize: 11, fontWeight: "700", marginTop: 2 },
 });

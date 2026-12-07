@@ -673,3 +673,56 @@ export function CartPopFeedback({
     </motion.div>
   );
 }
+
+export function ChaiCupDoodle({
+  label = "Chai Break · Garam Chai!",
+}: {
+  label?: string;
+}) {
+  const { effectiveMode } = useMotion();
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-[var(--kkgs-brass)] bg-[#FDF6E7] px-4 py-2.5">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <motion.path
+          d="M12 10 C12 7 15 6 14 3"
+          stroke="#B8923A"
+          strokeWidth="2"
+          strokeLinecap="round"
+          animate={effectiveMode === "FULL" ? { y: [0, -2, 0], opacity: [0.4, 1, 0.4] } : {}}
+          transition={{ repeat: Infinity, duration: 1.6 }}
+        />
+        <motion.path
+          d="M20 10 C20 7 23 6 22 3"
+          stroke="#B8923A"
+          strokeWidth="2"
+          strokeLinecap="round"
+          animate={effectiveMode === "FULL" ? { y: [0, -2, 0], opacity: [0.4, 1, 0.4] } : {}}
+          transition={{ repeat: Infinity, duration: 1.6, delay: 0.4 }}
+        />
+        <rect x="8" y="13" width="18" height="14" rx="3" fill="#2C423F" />
+        <path d="M26 16 H29 C31 16 31 22 29 22 H26" stroke="#2C423F" strokeWidth="2.5" />
+        <line x1="6" y1="29" x2="28" y2="29" stroke="#B8923A" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+      <span className="text-xs font-bold text-[#7A5B12]">{label}</span>
+    </div>
+  );
+}
+
+export function OrderCelebrationBurst({ code }: { code: string }) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.div
+      initial={effectiveMode === "OFF" ? false : { opacity: 0, scale: 0.92 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ type: "spring", stiffness: 320, damping: 20 }}
+      className="rounded-2xl border border-[var(--success)] bg-[#E8F5EE] px-4 py-3 text-center"
+    >
+      <p className="font-[family-name:var(--font-display)] text-sm font-black text-[var(--success)]">
+        Shukriya! Order #{code} Confirmed
+      </p>
+      <p className="text-xs text-[var(--kkgs-pine)]">
+        Bismillah · Packing shuru ho gayi hai!
+      </p>
+    </motion.div>
+  );
+}

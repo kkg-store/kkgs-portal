@@ -3,7 +3,10 @@ import { Pressable, Text, TextInput, Vibration, View } from "react-native";
 import { PAYMENT_METHOD_META, type PaymentMethodType } from "@dukaan/contracts";
 import { formatPkr, paisa } from "@dukaan/domain";
 import {
+  NativeChaiDoodle,
   NativeManualPaymentSequence,
+  NativeMemberCard,
+  NativeOrderCelebration,
   NativeOrderTruckSequence,
   NativeParchiSlip,
 } from "../components/MobileAnimations";
@@ -21,6 +24,11 @@ export function ShopScreen() {
     setCartQty,
     placeOrder,
     orders,
+    khataParties,
+    userName,
+    userPhone,
+    role,
+    setSection,
     settings,
     newsletterSubscribe,
     setReceiptOrder,
@@ -95,12 +103,18 @@ export function ShopScreen() {
     return { matched, remaining };
   }, [catalog, parchiText]);
 
+  const totalKhataPaisa = khataParties.reduce((sum, p) => sum + p.balancePaisa, 0);
+  const parchiHasSecret = /\b(chai|samosa|bismillah)\b/i.test(parchiText);
+
   const subtotalPaisa = Object.entries(cart).reduce((sum, [id, qty]) => {
     const item = catalog.find((i) => i.id === id);
     return sum + (item ? item.unitPricePaisa * qty : 0);
   }, 0);
+  const upperCoupon = couponCode.trim().toUpperCase();
   const discountPaisa =
-    couponCode.trim().toUpperCase() === "KKGS10" && subtotalPaisa >= 50000
+    upperCoupon === "CHAI100" && subtotalPaisa >= 10000
+      ? 10000
+      : upperCoupon === "KKGS10" && subtotalPaisa >= 50000
       ? Math.min(50000, Math.round(subtotalPaisa * 0.1))
       : 0;
   const netTotalPaisa = subtotalPaisa - discountPaisa;
@@ -109,6 +123,36 @@ export function ShopScreen() {
 
   return (
     <View style={s.stack}>
+      {/* Member Loyalty & Khata Card */}
+      <NativeMemberCard
+        name={userName}
+        role={role}
+        phone={userPhone}
+        khataLabel={formatPkr(paisa(totalKhataPaisa))}
+        onOpenKhata={() => setSection("KHATA")}
+      />
+
+      {/* Quick Khata & Active Orders Strip */}
+      <View style={s.rowGap}>
+        <Pressable
+          style={[s.card, { flex: 1 }]}
+          onPress={() => setSection("KHATA")}
+        >
+          <Text style={s.muted}>Khata Ledger</Text>
+          <Text style={s.itemTitle}>{formatPkr(paisa(totalKhataPaisa))}</Text>
+          <Text style={s.successText}>Tap to view →</Text>
+        </Pressable>
+        <Pressable
+          style={[s.card, { flex: 1 }]}
+          onPress={() => {
+            if (orders[0]) setTrackingOrder(orders[0]);
+          }}
+        >
+          <Text style={s.muted}>Active Orders</Text>
+          <Text style={s.itemTitle}>{orders.length} Orders</Text>
+          <Text style={s.successText}>Track latest →</Text>
+        </Pressable>
+      </View>
       {/* Monthly Rashan Pack */}
       <View style={s.card}>
         <Text style={s.cardTitle}>
@@ -144,6 +188,11 @@ export function ShopScreen() {
           multiline
           style={[s.input, { minHeight: 54 }]}
         />
+        {parchiHasSecret ? (
+          <View style={{ marginTop: 8 }}>
+            <NativeChaiDoodle label="Easter Egg: Garam Chai & Samosa salam from Kamran Bhai!" />
+          </View>
+        ) : null}
         {parchi ? (
           <NativeParchiSlip>
             <View style={s.rowGap}>
@@ -382,6 +431,7 @@ export function ShopScreen() {
       {/* Animations & Receipt/Track Links after Order */}
       {lastOrder ? (
         <View style={s.stack}>
+          <NativeOrderCelebration code={lastOrder.code} />
           <NativeManualPaymentSequence
             methodLabel={PAYMENT_METHOD_META[lastOrder.paymentMethod].label}
             totalLabel={formatPkr(paisa(lastOrder.totalPaisa))}
