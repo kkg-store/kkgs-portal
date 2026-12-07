@@ -68,6 +68,11 @@ export function OpsScreen() {
                 {formatPkr(paisa(o.totalPaisa))} · {o.paymentMethod} ({o.paymentStatus})
               </Text>
               {o.txRef ? <Text style={s.muted}>TID/Ref: {o.txRef}</Text> : null}
+              {o.receiptUrl ? (
+                <Text style={s.successText}>
+                  Receipt Uploaded ({o.receiptUrl}) · Pending Manual Verify
+                </Text>
+              ) : null}
               <View style={[s.wrapRow, { marginTop: 10 }]}>
                 {o.paymentStatus === "PENDING_MANUAL" ? (
                   <NativeConfirmHoldButton

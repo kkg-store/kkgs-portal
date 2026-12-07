@@ -116,4 +116,17 @@ export const portalApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  uploadReceipt: (
+    baseUrl: string,
+    payload: { fileName: string; mimeType: string; dataBase64: string }
+  ) =>
+    requestJson<{ url: string; provider: string }>(
+      baseUrl,
+      "/api/uploads/receipt",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
 };

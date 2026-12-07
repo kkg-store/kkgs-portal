@@ -52,6 +52,7 @@ export function ShopScreen() {
   const [couponCode, setCouponCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>("COD");
   const [manualTxRef, setManualTxRef] = useState("");
+  const [receiptAttached, setReceiptAttached] = useState("");
   const [lastOrder, setLastOrder] = useState<PortalOrder | null>(null);
 
   const [trackCode, setTrackCode] = useState("");
@@ -300,7 +301,14 @@ export function ShopScreen() {
             <View key={item.id} style={s.listRow}>
               <NativeProductThumb id={item.id} unit={item.unit} />
               <View style={{ flex: 1 }}>
-                <Text style={s.itemTitle}>{item.name}</Text>
+                <View style={s.rowGap}>
+                  <Text style={s.itemTitle}>{item.name}</Text>
+                  {item.isFeatured ? (
+                    <View style={s.badge}>
+                      <Text style={s.badgeText}>BEST SELLER</Text>
+                    </View>
+                  ) : null}
+                </View>
                 <Text style={s.itemSub}>
                   {item.nameUr} · {formatPkr(paisa(item.unitPricePaisa))} / {item.unit}
                 </Text>
@@ -419,31 +427,61 @@ export function ShopScreen() {
               <TextInput
                 value={manualTxRef}
                 onChangeText={setManualTxRef}
-                placeholder="Enter TID / Bank Reference"
+                placeholder="Enter TID / Bank Reference (Required)"
                 placeholderTextColor={KKGS_THEME.inkMuted}
                 style={s.input}
               />
+              <Pressable
+                style={receiptAttached ? s.emeraldBtn : s.pillBtnWarn}
+                onPress={() =>
+                  setReceiptAttached(`receipt-${Date.now().toString().slice(-4)}.jpg`)
+                }
+              >
+                <Text style={receiptAttached ? s.primaryBtnText : s.pillText}>
+                  {receiptAttached
+                    ? `Receipt Attached (${receiptAttached}) ✓`
+                    : "Upload Payment Receipt Screenshot (Required)"}
+                </Text>
+              </Pressable>
             </View>
           )}
 
-          <Pressable
-            style={[s.primaryBtn, { marginTop: 12 }]}
-            onPress={async () => {
-              const ord = await placeOrder({
-                channel: "STOREFRONT",
-                customerName,
-                customerPhone,
-                address,
-                paymentMethod,
-                couponCode,
-                txRef: manualTxRef,
-              });
-              setLastOrder(ord);
-              setManualTxRef("");
-            }}
-          >
-            <Text style={s.primaryBtnText}>Confirm Storefront Order</Text>
-          </Pressable>
+          {(() => {
+            const needsManualReceipt =
+              paymentMethod === "EASYPAISA" ||
+              paymentMethod === "JAZZCASH" ||
+              paymentMethod === "BANK_TRANSFER";
+            const canConfirm =
+              !needsManualReceipt ||
+              (Boolean(manualTxRef.trim()) && Boolean(receiptAttached));
+            return (
+              <Pressable
+                style={[canConfirm ? s.primaryBtn : s.pillBtn, { marginTop: 12 }]}
+                disabled={!canConfirm}
+                onPress={async () => {
+                  const ord = await placeOrder({
+                    channel: "STOREFRONT",
+                    customerName,
+                    customerPhone,
+                    address,
+                    paymentMethod,
+                    couponCode,
+                    txRef: manualTxRef,
+                    receiptUrl: receiptAttached || undefined,
+                  });
+                  setLastOrder(ord);
+                  setManualTxRef("");
+                  setReceiptAttached("");
+                }}
+              >
+                <Text style={canConfirm ? s.primaryBtnText : s.pillText}>
+                  {canConfirm
+                    ? "Confirm Storefront Order"
+                    : "Enter TID & Upload Receipt First"}
+                </Text>
+              </Pressable>
+            );
+          })()}
         </View>
       ) : null}
 

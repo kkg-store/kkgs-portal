@@ -82,6 +82,7 @@ interface PortalContextValue {
     paymentMethod: PaymentMethodType;
     couponCode?: string;
     txRef?: string;
+    receiptUrl?: string;
     cashTenderedPaisa?: number;
     partyId?: string;
   }) => Promise<PortalOrder>;
@@ -399,6 +400,7 @@ export function KkgsPortalProvider({ children }: { children: React.ReactNode }) 
       paymentMethod: opts.paymentMethod,
       paymentStatus,
       txRef: opts.txRef?.trim() || undefined,
+      receiptUrl: opts.receiptUrl?.trim() || undefined,
       subtotalPaisa,
       discountPaisa,
       totalPaisa,

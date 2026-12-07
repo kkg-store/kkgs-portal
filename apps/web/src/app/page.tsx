@@ -61,6 +61,9 @@ export default function HomeStorePage() {
   const [appliedCoupon, setAppliedCoupon] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>("COD");
   const [manualTxRef, setManualTxRef] = useState("");
+  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const [receiptProvider, setReceiptProvider] = useState<string | null>(null);
+  const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const [orderPlacedCode, setOrderPlacedCode] = useState<string | null>(null);
   const [lastOrderTotal, setLastOrderTotal] = useState("");
   const [lastPayment, setLastPayment] = useState<{
@@ -566,7 +569,7 @@ export default function HomeStorePage() {
                   {(paymentMethod === "EASYPAISA" ||
                     paymentMethod === "JAZZCASH" ||
                     paymentMethod === "BANK_TRANSFER") && (
-                    <div className="space-y-2">
+                    <div className="space-y-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] p-3">
                       <CopyAccountPill
                         label={paymentMethod === "BANK_TRANSFER" ? "IBAN" : paymentMethod}
                         value={
@@ -580,25 +583,87 @@ export default function HomeStorePage() {
                       <input
                         value={manualTxRef}
                         onChange={(e) => setManualTxRef(e.target.value)}
-                        placeholder="Enter TID / Bank Ref"
-                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-xs"
+                        placeholder="Enter TID / Bank Ref (Required)"
+                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs"
                       />
+                      <div className="space-y-1">
+                        <label className="block text-[11px] font-bold text-[var(--ink-secondary)]">
+                          Upload Payment Receipt Screenshot (Required for Manual Verify)
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            setUploadingReceipt(true);
+                            const reader = new FileReader();
+                            reader.onload = async () => {
+                              const dataBase64 = String(reader.result || "");
+                              const res = await fetch("/api/uploads/receipt", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  fileName: file.name,
+                                  mimeType: file.type,
+                                  dataBase64,
+                                }),
+                              });
+                              const json = (await res.json()) as {
+                                ok: boolean;
+                                data?: { url: string; provider: string };
+                              };
+                              if (json.ok && json.data) {
+                                setReceiptUrl(json.data.url);
+                                setReceiptProvider(json.data.provider);
+                              }
+                              setUploadingReceipt(false);
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                          className="w-full text-xs"
+                        />
+                        {uploadingReceipt ? (
+                          <p className="text-[11px] text-[var(--ink-muted)]">Uploading receipt...</p>
+                        ) : receiptUrl ? (
+                          <p className="text-[11px] font-bold text-[var(--success)]">
+                            Receipt uploaded ({receiptProvider}) · Pending Manual Verification ✓
+                          </p>
+                        ) : null}
+                      </div>
                     </div>
                   )}
 
-                  <Button
-                    className="w-full"
-                    onClick={() => {
-                      const code = `TRK-${Math.floor(1000 + Math.random() * 9000)}`;
-                      setOrderPlacedCode(code);
-                      setLastOrderTotal(formatPkr(paisa(netTotalPaisa)));
-                      setLastPayment({ method: paymentMethod, ref: manualTxRef });
-                      setCart({});
-                      setManualTxRef("");
-                    }}
-                  >
-                    Place Order · {formatPkr(paisa(netTotalPaisa))}
-                  </Button>
+                  {(() => {
+                    const needsManualReceipt =
+                      paymentMethod === "EASYPAISA" ||
+                      paymentMethod === "JAZZCASH" ||
+                      paymentMethod === "BANK_TRANSFER";
+                    const canSubmit =
+                      !needsManualReceipt ||
+                      (Boolean(manualTxRef.trim()) && Boolean(receiptUrl));
+                    return (
+                      <Button
+                        className="w-full"
+                        disabled={!canSubmit || uploadingReceipt}
+                        onClick={() => {
+                          if (!canSubmit) return;
+                          const code = `TRK-${Math.floor(1000 + Math.random() * 9000)}`;
+                          setOrderPlacedCode(code);
+                          setLastOrderTotal(formatPkr(paisa(netTotalPaisa)));
+                          setLastPayment({ method: paymentMethod, ref: manualTxRef });
+                          setCart({});
+                          setManualTxRef("");
+                          setReceiptUrl(null);
+                          setReceiptProvider(null);
+                        }}
+                      >
+                        {needsManualReceipt && !canSubmit
+                          ? "Enter TID & Upload Receipt First"
+                          : `Place Order · ${formatPkr(paisa(netTotalPaisa))}`}
+                      </Button>
+                    );
+                  })()}
                 </div>
               ) : null}
 

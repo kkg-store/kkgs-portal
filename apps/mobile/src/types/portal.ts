@@ -79,6 +79,7 @@ export interface PortalOrder {
   paymentMethod: PaymentMethodType;
   paymentStatus: PaymentVerifyStatus;
   txRef?: string;
+  receiptUrl?: string;
   partialPaidPaisa?: number;
   subtotalPaisa: number;
   discountPaisa: number;
