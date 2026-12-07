@@ -765,11 +765,11 @@ export function RashanThailaMeter({
 
   const tone =
     pct === 0
-      ? { bar: "bg-zinc-500", text: "text-zinc-400" }
+      ? { bar: "bg-zinc-600", text: "text-zinc-400" }
       : pct < 50
-        ? { bar: "bg-[var(--accent-orange)]", text: "text-[#FDBA74]" }
+        ? { bar: "bg-zinc-400", text: "text-zinc-300" }
         : pct < 100
-          ? { bar: "bg-amber-400", text: "text-amber-300" }
+          ? { bar: "bg-zinc-200", text: "text-zinc-100" }
           : { bar: "bg-emerald-500", text: "text-emerald-400" };
 
   return (

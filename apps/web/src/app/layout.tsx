@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono, Onest, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@dukaan/ui";
+import { PortalPreloader } from "../components/PortalPreloader";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -45,7 +46,10 @@ export default function RootLayout({
       className={`${bricolage.variable} ${onest.variable} ${pixelify.variable} ${jetbrains.variable}`}
     >
       <body className="bg-[var(--paper)] font-[family-name:var(--font-sans)] text-[var(--ink)] antialiased">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <PortalPreloader />
+          {children}
+        </MotionProvider>
       </body>
     </html>
   );

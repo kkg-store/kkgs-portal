@@ -1,11 +1,11 @@
 export const KKGS_THEME = {
-  paper: "#FAFAF9",       // Warm Off-White Background
+  paper: "#F4F4F5",       // Full Gray Canvas
   surface: "#FFFFFF",     // Crisp White Card
   mutedBg: "#E4E4E7",     // Soft Zinc Gray
-  pine: "#18181B",        // Charcoal Gray Anchor
-  emerald: "#16A34A",     // Fresh Emerald Green
-  brass: "#CB4B16",       // Solarized Orange for Buttons & Accents
-  danger: "#DC322F",      // Solarized Red
+  pine: "#073642",        // Solarized Dark Anchor
+  emerald: "#2F7A5C",     // Subtle Success Green
+  brass: "#073642",       // Solarized Dark Main Buttons
+  danger: "#B91C1C",      // Muted Red
   ink: "#18181B",         // Primary Charcoal Text
   inkSecondary: "#52525B",
   inkMuted: "#71717A",

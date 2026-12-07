@@ -1,38 +1,38 @@
 /* =========================================================================
- * KKGS PORTAL :: "Clean Gray & Solarized Orange" Palette
+ * KKGS PORTAL :: "Full Gray & Solarized Dark" Palette
  * ========================================================================= */
 
 :root {
   color-scheme: light;
 
-  /* 1. Warm Off-White & Clean Surfaces */
-  --paper: #FAFAF9;
+  /* 1. Full Gray Surfaces */
+  --paper: #F4F4F5;
   --surface: #FFFFFF;
   --muted-bg: #E4E4E7;
   --accent-soft: #E4E4E7;
 
-  /* 2. Charcoal Anchor + Solarized Orange (#CB4B16) Buttons */
-  --kkgs-pine: #18181B;
-  --primary: #CB4B16;
-  --primary-hover: #B03E0E;
+  /* 2. Solarized Dark (#073642 / #002B36) Main Buttons & Neutral Grays */
+  --kkgs-pine: #073642;
+  --primary: #073642;
+  --primary-hover: #002B36;
   --kkgs-slate: #52525B;
   --muted-ink: #71717A;
 
-  /* 3. Semantic Status & Solarized Orange Pop */
-  --success: #16A34A;
-  --success-bg: #DCFCE7;
-  --danger: #DC322F;
-  --danger-bg: #FCECE9;
-  --warning: #D97706;
-  --warning-bg: #FEF3C7;
-  --brass-light: #CB4B16;
-  --kkgs-brass: #CB4B16;
-  --accent-orange: #CB4B16;
+  /* 3. Restrained Gray-First Status Tokens */
+  --success: #2F7A5C;
+  --success-bg: #E8F5EE;
+  --danger: #B91C1C;
+  --danger-bg: #FEE2E2;
+  --warning: #52525B;
+  --warning-bg: #E4E4E7;
+  --brass-light: #52525B;
+  --kkgs-brass: #3F3F46;
+  --accent-orange: #073642;
 
   /* Crisp Neutral Gray Borders & Focus */
   --line: #E4E4E7;
   --line-strong: #D4D4D8;
-  --ring: #CB4B16;
+  --ring: #073642;
 
   /* High-Contrast Charcoal Typography */
   --ink: #18181B;
