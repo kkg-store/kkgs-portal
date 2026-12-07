@@ -21,6 +21,8 @@ import {
   ParchiSlipHighlight,
   RashanThailaMeter,
   ShopCnicCard,
+  SkeletonStatRow,
+  SkeletonTable,
   StatusPill,
   ThermalReceiptFeed,
   TimeOfDayGreeting,
@@ -50,6 +52,8 @@ export default function HomeStorePage() {
   } | null>(null);
 
   const [aiOpen, setAiOpen] = useState(false);
+  const [roleView, setRoleView] = useState<"CUSTOMER" | "STAFF" | "ADMIN" | "OWNER">("CUSTOMER");
+  const [viewLoading, setViewLoading] = useState(false);
   const [logoTaps, setLogoTaps] = useState(0);
   const [chaiBreak, setChaiBreak] = useState(false);
   const [cardTaps, setCardTaps] = useState(0);
@@ -162,10 +166,95 @@ export default function HomeStorePage() {
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <TimeOfDayGreeting />
-          <span className="text-xs text-[var(--ink-muted)]">
-            Free Mohalla Delivery on Rashan over Rs 2,500
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                ["CUSTOMER", "Customer Store"],
+                ["STAFF", "Staff"],
+                ["ADMIN", "Admin / Manager"],
+                ["OWNER", "Owner"],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setRoleView(key);
+                  setViewLoading(true);
+                  setTimeout(() => setViewLoading(false), 220);
+                }}
+                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                  roleView === key
+                    ? "bg-[var(--kkgs-pine)] text-white"
+                    : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
+        {viewLoading ? (
+          <div className="space-y-4">
+            <SkeletonStatRow />
+            <SkeletonTable rows={4} />
+          </div>
+        ) : roleView === "STAFF" ? (
+          <section className="grid gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-black">Counter POS</h2>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">Barcode scan, cash drawer &amp; 80mm thermal receipts.</p>
+              <Link href="/counter" className="mt-4 inline-block"><Button size="sm">Open /counter</Button></Link>
+            </div>
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-black">Packing Station</h2>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">Shelf-ordered pick lists &amp; bin assignment.</p>
+              <Link href="/pack" className="mt-4 inline-block"><Button size="sm">Open /pack</Button></Link>
+            </div>
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-black">Rider Dispatch</h2>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">One-handed COD collection &amp; delivery tracking.</p>
+              <Link href="/rider" className="mt-4 inline-block"><Button size="sm">Open /rider</Button></Link>
+            </div>
+          </section>
+        ) : roleView === "ADMIN" ? (
+          <section className="grid gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-black">Manual Payment Verify</h2>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">Verify Easypaisa, JazzCash &amp; Bank TIDs manually.</p>
+              <Link href="/app/orders" className="mt-4 inline-block"><Button size="sm">Open Orders</Button></Link>
+            </div>
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-black">Inventory &amp; Low Stock</h2>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">Restock Brite Surf, Olper&apos;s Milk &amp; staples.</p>
+              <Link href="/app/inventory" className="mt-4 inline-block"><Button size="sm">Open Inventory</Button></Link>
+            </div>
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-black">Khata Partial Approvals</h2>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">Confirm manual partial payments &amp; send reminders.</p>
+              <Link href="/app/khata" className="mt-4 inline-block"><Button size="sm">Open Khata</Button></Link>
+            </div>
+          </section>
+        ) : roleView === "OWNER" ? (
+          <section className="grid gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-black">Backoffice Command</h2>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">Executive KPIs, P&amp;L, and store health.</p>
+              <Link href="/app" className="mt-4 inline-block"><Button size="sm">Open /app</Button></Link>
+            </div>
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-black">Finance &amp; Reports</h2>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">Cash position, expenses &amp; channel breakdown.</p>
+              <Link href="/app/finance" className="mt-4 inline-block"><Button size="sm">Open Finance</Button></Link>
+            </div>
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-black">Staff &amp; Super Admin</h2>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">CNIC cards, RBAC &amp; shop settings.</p>
+              <Link href="/app/staff" className="mt-4 inline-block"><Button size="sm">Open Staff</Button></Link>
+            </div>
+          </section>
+        ) : (
+        <>
         {chaiBreak ? (
           <ChaiCupDoodle label="Chai Break Easter Egg Unlocked! Apply code CHAI100 at checkout for Rs 100 OFF." />
         ) : null}
@@ -510,6 +599,8 @@ export default function HomeStorePage() {
             ) : null}
           </aside>
         </section>
+        </>
+        )}
       </main>
 
       <AiCopilotDrawer open={aiOpen} onClose={() => setAiOpen(false)} />

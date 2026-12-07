@@ -694,6 +694,35 @@ export function NativeHashChainPulse({ hash }: { hash: string }) {
   );
 }
 
+export function NativeSkeletonCard() {
+  const shimmer = useRef(new Animated.Value(0.4)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(shimmer, { toValue: 0.9, duration: 750, useNativeDriver: true }),
+        Animated.timing(shimmer, { toValue: 0.4, duration: 750, useNativeDriver: true }),
+      ])
+    ).start();
+  }, [shimmer]);
+  return (
+    <Animated.View style={[styles.skelCard, { opacity: shimmer }]}>
+      <View style={styles.skelLineLg} />
+      <View style={styles.skelLineMd} />
+      <View style={styles.skelLineSm} />
+    </Animated.View>
+  );
+}
+
+export function NativeSkeletonList({ rows = 3 }: { rows?: number }) {
+  return (
+    <View style={{ gap: 10 }}>
+      {Array.from({ length: rows }).map((_, i) => (
+        <NativeSkeletonCard key={i} />
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   preloaderBackdrop: {
     ...StyleSheet.absoluteFillObject,
@@ -978,4 +1007,15 @@ const styles = StyleSheet.create({
   greetingText: { fontSize: 11, fontWeight: "800", color: "#7A5B12" },
   hashPill: { alignSelf: "flex-start", backgroundColor: KKGS_THEME.mutedBg, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginTop: 2 },
   hashText: { fontSize: 10, fontWeight: "700", color: KKGS_THEME.pine },
+  skelCard: {
+    backgroundColor: KKGS_THEME.surface,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: KKGS_THEME.line,
+    padding: 14,
+    gap: 8,
+  },
+  skelLineLg: { height: 14, width: "65%", borderRadius: 6, backgroundColor: KKGS_THEME.mutedBg },
+  skelLineMd: { height: 10, width: "85%", borderRadius: 6, backgroundColor: KKGS_THEME.mutedBg },
+  skelLineSm: { height: 10, width: "45%", borderRadius: 6, backgroundColor: KKGS_THEME.mutedBg },
 });

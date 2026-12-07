@@ -16,6 +16,7 @@ import { WebView } from "react-native-webview";
 import {
   NativeCartPop,
   NativeChaiDoodle,
+  NativeSkeletonList,
   NativeTarazuPreloader,
 } from "./src/components/MobileAnimations";
 import { PortalModals } from "./src/components/Modals";
@@ -23,7 +24,12 @@ import { BackofficeScreen } from "./src/screens/BackofficeScreen";
 import { KhataScreen } from "./src/screens/KhataScreen";
 import { OpsScreen } from "./src/screens/OpsScreen";
 import { PosScreen } from "./src/screens/PosScreen";
-import { ShopScreen } from "./src/screens/ShopScreen";
+import {
+  AdminManagerHomeScreen,
+  CustomerHomeScreen,
+  OwnerHomeScreen,
+  StaffHomeScreen,
+} from "./src/screens/RoleHomeScreens";
 import { KkgsPortalProvider, usePortal } from "./src/services/store";
 import { KKGS_THEME } from "./src/theme";
 import type { AppSection } from "./src/types/portal";
@@ -43,6 +49,7 @@ function PortalShell() {
     section,
     setSection,
     role,
+    setRole,
     isOnline,
     unreadCount,
     setShowNotifications,
@@ -53,6 +60,7 @@ function PortalShell() {
   } = usePortal();
 
   const [showPreloader, setShowPreloader] = useState(true);
+  const [roleLoading, setRoleLoading] = useState(false);
   const [logoTaps, setLogoTaps] = useState(0);
   const [chaiBreak, setChaiBreak] = useState(false);
   const [webMode, setWebMode] = useState(false);
@@ -226,25 +234,83 @@ function PortalShell() {
             </Text>
           </View>
 
+          {/* Role View Switcher (Customer / Staff / Admin-Mgr / Owner) */}
+          <View style={styles.roleStrip}>
+            {(
+              [
+                ["CUSTOMER", "Customer"],
+                ["CASHIER", "Staff"],
+                ["MANAGER", "Admin/Mgr"],
+                ["OWNER", "Owner"],
+              ] as const
+            ).map(([rKey, rLabel]) => {
+              const active =
+                (rKey === "CUSTOMER" && role === "CUSTOMER") ||
+                (rKey === "CASHIER" &&
+                  (role === "CASHIER" || role === "PACKER" || role === "RIDER")) ||
+                (rKey === "MANAGER" &&
+                  (role === "MANAGER" || role === "SUPER_ADMIN")) ||
+                (rKey === "OWNER" &&
+                  (role === "OWNER" || role === "ACCOUNTANT"));
+              return (
+                <Pressable
+                  key={rKey}
+                  onPress={() => {
+                    setRole(rKey);
+                    setSection("SHOP");
+                    setRoleLoading(true);
+                    setTimeout(() => setRoleLoading(false), 260);
+                  }}
+                  style={[styles.rolePill, active && styles.rolePillActive]}
+                >
+                  <Text
+                    style={[
+                      styles.rolePillText,
+                      active && styles.rolePillTextActive,
+                    ]}
+                  >
+                    {rLabel}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
           <ScrollView contentContainerStyle={styles.scrollContent}>
             {chaiBreak ? (
               <View style={{ marginBottom: 12 }}>
                 <NativeChaiDoodle label="Chai Break Easter Egg Unlocked! Use code CHAI100 for Rs 100 OFF" />
               </View>
             ) : null}
-            {section === "SHOP" ? <ShopScreen /> : null}
-            {section === "POS" ? <PosScreen /> : null}
-            {section === "OPS" ? <OpsScreen /> : null}
-            {section === "KHATA" ? <KhataScreen /> : null}
-            {section === "BACKOFFICE" ? (
-              <BackofficeScreen
-                onOpenWebView={() => {
-                  setWebError(false);
-                  setShowUrlBar(true);
-                  setWebMode(true);
-                }}
-              />
-            ) : null}
+            {roleLoading ? (
+              <NativeSkeletonList rows={3} />
+            ) : (
+              <>
+                {section === "SHOP" ? (
+                  role === "CUSTOMER" ? (
+                    <CustomerHomeScreen />
+                  ) : role === "CASHIER" || role === "PACKER" || role === "RIDER" ? (
+                    <StaffHomeScreen />
+                  ) : role === "MANAGER" || role === "SUPER_ADMIN" ? (
+                    <AdminManagerHomeScreen />
+                  ) : (
+                    <OwnerHomeScreen />
+                  )
+                ) : null}
+                {section === "POS" ? <PosScreen /> : null}
+                {section === "OPS" ? <OpsScreen /> : null}
+                {section === "KHATA" ? <KhataScreen /> : null}
+                {section === "BACKOFFICE" ? (
+                  <BackofficeScreen
+                    onOpenWebView={() => {
+                      setWebError(false);
+                      setShowUrlBar(true);
+                      setWebMode(true);
+                    }}
+                  />
+                ) : null}
+              </>
+            )}
           </ScrollView>
 
           {/* 5-Tab Bottom Bar */}
@@ -375,6 +441,30 @@ const styles = StyleSheet.create({
     backgroundColor: "#4ADE80",
   },
   liveBannerText: { color: "#F6F7F6", fontSize: 11, fontWeight: "700" },
+  roleStrip: {
+    flexDirection: "row",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: KKGS_THEME.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: KKGS_THEME.line,
+  },
+  rolePill: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 5,
+    borderRadius: 99,
+    borderWidth: 1,
+    borderColor: KKGS_THEME.line,
+    backgroundColor: KKGS_THEME.paper,
+  },
+  rolePillActive: {
+    backgroundColor: KKGS_THEME.pine,
+    borderColor: KKGS_THEME.pine,
+  },
+  rolePillText: { fontSize: 10, fontWeight: "800", color: KKGS_THEME.inkSecondary },
+  rolePillTextActive: { color: "#FFFFFF" },
   scrollContent: { padding: 14, paddingBottom: 28 },
   tabBar: {
     flexDirection: "row",
