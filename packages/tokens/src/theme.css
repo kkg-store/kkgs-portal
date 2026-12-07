@@ -1,42 +1,43 @@
 /* =========================================================================
- * KKGS DUKAAN :: "Obsidian Gray, White, Blue, Emerald & Accent" Palette
+ * KKGS PORTAL :: "Warm Cream, Deep Pine & Persimmon Pop" Palette
  * ========================================================================= */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Neutral Black / Gray Surfaces (Zero Green Tint) */
-  --paper: #09090b;
-  --surface: #121215;
-  --muted-bg: #1a1a1f;
-  --accent-soft: #1e2430;
+  /* 1. Harmonious Light Cream Surfaces */
+  --paper: #FAF6EE;
+  --surface: #FFFDF9;
+  --muted-bg: #F1EADF;
+  --accent-soft: #E9E2D4;
 
-  /* Cool Blue Primary Anchor + Emerald Natural Note */
-  --kkgs-pine: #3b82f6;
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
-  --kkgs-slate: #64748b;
-  --muted-ink: #71717a;
+  /* 2. Matching Deep Pine Anchor */
+  --kkgs-pine: #243B37;
+  --primary: #243B37;
+  --primary-hover: #1A2D2A;
+  --kkgs-slate: #5A6B67;
+  --muted-ink: #6F7B78;
 
-  /* Semantic Status & Bright Accent Pops */
-  --success: #10b981;
-  --success-bg: #0b2920;
-  --danger: #e11d48;
-  --danger-bg: #2c1018;
-  --warning: #f59e0b;
-  --warning-bg: #2a1f0b;
-  --brass-light: #f59e0b;
-  --accent-orange: #f97316;
+  /* 3. Unexpected Pop Color for Attraction (Electric Persimmon) + Semantics */
+  --success: #2F7A5C;
+  --success-bg: #E8F5EE;
+  --danger: #B83A2D;
+  --danger-bg: #FCECE9;
+  --warning: #C48A28;
+  --warning-bg: #FDF6E7;
+  --brass-light: #B88B38;
+  --kkgs-brass: #D94E28;
+  --accent-orange: #D94E28;
 
-  /* Crisp Borders & Focus */
-  --line: #27272a;
-  --line-strong: #3f3f46;
-  --ring: #3b82f6;
+  /* Crisp Warm Cream Borders & Focus */
+  --line: #E5DDD0;
+  --line-strong: #CFC4B2;
+  --ring: #D94E28;
 
-  /* High-Contrast White / Gray Typography */
-  --ink: #fafafa;
-  --ink-secondary: #a1a1aa;
-  --ink-muted: #71717a;
+  /* High-Contrast Deep Espresso-Pine Typography */
+  --ink: #1C2624;
+  --ink-secondary: #4C5B57;
+  --ink-muted: #6F7B78;
 
   /* Compatibility Aliases */
   --bg-canvas: var(--paper);

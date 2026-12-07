@@ -1,13 +1,13 @@
 export const KKGS_THEME = {
-  paper: "#F6F7F6",
-  surface: "#FFFFFF",
-  mutedBg: "#E3E9E7",
-  pine: "#2C423F",
-  emerald: "#2F7A5C",
-  brass: "#B8923A",
-  danger: "#A4473A",
-  ink: "#1A2524",
-  inkSecondary: "#4C5B61",
-  inkMuted: "#829191",
-  line: "#D5DFDC",
+  paper: "#FAF6EE",       // Warm Light Cream background
+  surface: "#FFFDF9",     // Ivory Cream card surface
+  mutedBg: "#F1EADF",     // Soft Oat Cream muted fill
+  pine: "#243B37",        // Deep Pine primary anchor
+  emerald: "#2F7A5C",     // Matching Sage-Emerald
+  brass: "#D94E28",       // Unexpected Electric Persimmon pop for attraction
+  danger: "#B83A2D",      // Deep Terracotta Red
+  ink: "#1C2624",         // High-contrast Pine-Charcoal text
+  inkSecondary: "#4C5B57",
+  inkMuted: "#6F7B78",
+  line: "#E5DDD0",        // Warm Cream border
 } as const;
