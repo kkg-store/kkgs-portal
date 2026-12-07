@@ -502,6 +502,198 @@ export function NativeCartPop({ count, children }: { count: number; children: Re
   return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
 }
 
+export function NativeCouponTicketPeel({
+  code,
+  discountLabel,
+}: {
+  code: string;
+  discountLabel: string;
+}) {
+  const scale = useRef(new Animated.Value(0.9)).current;
+  useEffect(() => {
+    Animated.spring(scale, { toValue: 1, friction: 5, useNativeDriver: true }).start();
+  }, [code, scale]);
+  return (
+    <Animated.View style={[styles.couponTicket, { transform: [{ scale }] }]}>
+      <Text style={styles.couponCode}>VOUCHER · {code.toUpperCase()}</Text>
+      <View style={styles.couponBadge}>
+        <Text style={styles.couponBadgeText}>{discountLabel}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
+export function NativeRashanThailaMeter({
+  filledCount,
+  targetCount = 5,
+}: {
+  filledCount: number;
+  targetCount?: number;
+}) {
+  const pct = Math.min(100, Math.round((filledCount / targetCount) * 100));
+  const widthAnim = useRef(new Animated.Value(pct)).current;
+  useEffect(() => {
+    Animated.timing(widthAnim, {
+      toValue: pct,
+      duration: 320,
+      useNativeDriver: false,
+    }).start();
+  }, [pct, widthAnim]);
+  const width = widthAnim.interpolate({ inputRange: [0, 100], outputRange: ["0%", "100%"] });
+  return (
+    <View style={{ marginTop: 8 }}>
+      <View style={styles.rowBetween}>
+        <Text style={styles.meterLabel}>Rashan Thaila Fill</Text>
+        <Text style={styles.meterLabel}>{pct}%</Text>
+      </View>
+      <View style={styles.meterTrack}>
+        <Animated.View style={[styles.meterFill, { width }]} />
+      </View>
+    </View>
+  );
+}
+
+export function NativeThermalReceiptFeed({ children }: { children: React.ReactNode }) {
+  const slide = useRef(new Animated.Value(32)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(slide, { toValue: 0, duration: 380, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: 320, useNativeDriver: true }),
+    ]).start();
+  }, [opacity, slide]);
+  return (
+    <View style={styles.printerSlot}>
+      <Animated.View style={[styles.receiptPaper, { opacity, transform: [{ translateY: slide }] }]}>
+        {children}
+      </Animated.View>
+    </View>
+  );
+}
+
+export function NativeChangeDueFan({ changePaisa }: { changePaisa: number }) {
+  if (changePaisa <= 0) return null;
+  const rs = Math.round(changePaisa / 100);
+  const notes = [500, 100, 50, 10].filter((n) => rs >= n);
+  return (
+    <View style={styles.noteRow}>
+      {notes.map((n) => (
+        <View key={n} style={styles.noteChip}>
+          <Text style={styles.noteText}>Rs {n}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function NativePinShakeDots({
+  length,
+  errorKey,
+}: {
+  length: number;
+  errorKey: number;
+}) {
+  const shakeX = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (errorKey === 0) return;
+    Animated.sequence([
+      Animated.timing(shakeX, { toValue: -8, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: 8, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: -6, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: 0, duration: 55, useNativeDriver: true }),
+    ]).start();
+  }, [errorKey, shakeX]);
+  return (
+    <Animated.View style={[styles.pinDotsRow, { transform: [{ translateX: shakeX }] }]}>
+      {[0, 1, 2, 3].map((i) => (
+        <View
+          key={i}
+          style={[styles.pinDot, i < length ? styles.pinDotFilled : styles.pinDotEmpty]}
+        />
+      ))}
+    </Animated.View>
+  );
+}
+
+export function NativeCopyPill({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Pressable
+      onPress={() => {
+        Vibration.vibrate(12);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+      style={styles.copyPill}
+    >
+      <Text style={styles.copyLabel}>
+        {label}: {value}
+      </Text>
+      <View style={styles.copyBadge}>
+        <Text style={styles.copyBadgeText}>{copied ? "Copied ✓" : "Copy"}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+export function NativeSwipeToDeliver({
+  label,
+  onConfirm,
+}: {
+  label: string;
+  onConfirm: () => void;
+}) {
+  const [done, setDone] = useState(false);
+  const fill = useRef(new Animated.Value(0)).current;
+  const trigger = () => {
+    if (done) return;
+    setDone(true);
+    Vibration.vibrate(25);
+    Animated.timing(fill, { toValue: 1, duration: 280, useNativeDriver: false }).start(onConfirm);
+  };
+  const width = fill.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] });
+  return (
+    <Pressable onPress={trigger} style={styles.swipeTrack}>
+      <Animated.View style={[styles.swipeFill, { width }]} />
+      <Text style={styles.swipeText}>{done ? "Delivered ✓" : `${label} →`}</Text>
+    </Pressable>
+  );
+}
+
+export function NativeTimeGreeting() {
+  const hour = new Date().getHours();
+  const text =
+    hour < 12
+      ? "Subah Bakhair · Fresh Atta & Bread"
+      : hour < 17
+      ? "Dopahar · Mohalla Express Open"
+      : hour < 21
+      ? "Sham Ki Chai · Live Rashan Deals"
+      : "Shab Bakhair · Schedule Tomorrow's Parchi";
+  return (
+    <View style={styles.greetingPill}>
+      <Text style={styles.greetingText}>{text}</Text>
+    </View>
+  );
+}
+
+export function NativeHashChainPulse({ hash }: { hash: string }) {
+  const pulse = useRef(new Animated.Value(0.6)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 900, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.6, duration: 900, useNativeDriver: true }),
+      ])
+    ).start();
+  }, [pulse]);
+  return (
+    <Animated.View style={[styles.hashPill, { opacity: pulse }]}>
+      <Text style={styles.hashText}>⛓ {hash}</Text>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
   preloaderBackdrop: {
     ...StyleSheet.absoluteFillObject,
@@ -747,4 +939,43 @@ const styles = StyleSheet.create({
   },
   celebTitle: { color: KKGS_THEME.emerald, fontSize: 14, fontWeight: "900" },
   celebSub: { color: KKGS_THEME.pine, fontSize: 11, fontWeight: "700", marginTop: 2 },
+  couponTicket: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: KKGS_THEME.brass,
+    backgroundColor: "#FDF6E7",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    marginTop: 6,
+  },
+  couponCode: { fontSize: 11, fontWeight: "900", color: "#7A5B12" },
+  couponBadge: { backgroundColor: KKGS_THEME.emerald, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  couponBadgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  meterLabel: { fontSize: 10, fontWeight: "800", color: KKGS_THEME.inkSecondary },
+  meterTrack: { height: 7, borderRadius: 99, backgroundColor: KKGS_THEME.mutedBg, overflow: "hidden", marginTop: 4 },
+  meterFill: { height: 7, borderRadius: 99, backgroundColor: KKGS_THEME.pine },
+  printerSlot: { borderTopWidth: 4, borderTopColor: KKGS_THEME.ink, paddingTop: 4, overflow: "hidden" },
+  receiptPaper: { backgroundColor: "#FFFDF9", borderRadius: 12, padding: 8, borderWidth: 1, borderStyle: "dashed", borderColor: KKGS_THEME.line },
+  noteRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
+  noteChip: { backgroundColor: "#FDF6E7", borderWidth: 1, borderColor: KKGS_THEME.brass, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  noteText: { fontSize: 10, fontWeight: "900", color: "#7A5B12" },
+  pinDotsRow: { flexDirection: "row", justifyContent: "center", gap: 10, marginTop: 10 },
+  pinDot: { width: 12, height: 12, borderRadius: 99, borderWidth: 1.5 },
+  pinDotFilled: { backgroundColor: KKGS_THEME.pine, borderColor: KKGS_THEME.pine },
+  pinDotEmpty: { backgroundColor: "transparent", borderColor: KKGS_THEME.line },
+  copyPill: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: KKGS_THEME.line, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: KKGS_THEME.paper },
+  copyLabel: { fontSize: 11, fontWeight: "700", color: KKGS_THEME.ink, flex: 1 },
+  copyBadge: { backgroundColor: KKGS_THEME.pine, borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3 },
+  copyBadgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  swipeTrack: { overflow: "hidden", borderRadius: 12, borderWidth: 1, borderColor: KKGS_THEME.pine, backgroundColor: KKGS_THEME.mutedBg, paddingVertical: 11, alignItems: "center", justifyContent: "center", flex: 1 },
+  swipeFill: { ...StyleSheet.absoluteFillObject, backgroundColor: KKGS_THEME.emerald },
+  swipeText: { fontSize: 12, fontWeight: "900", color: KKGS_THEME.pine },
+  greetingPill: { alignSelf: "flex-start", backgroundColor: "#FDF6E7", borderColor: KKGS_THEME.brass, borderWidth: 1, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  greetingText: { fontSize: 11, fontWeight: "800", color: "#7A5B12" },
+  hashPill: { alignSelf: "flex-start", backgroundColor: KKGS_THEME.mutedBg, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginTop: 2 },
+  hashText: { fontSize: 10, fontWeight: "700", color: KKGS_THEME.pine },
 });

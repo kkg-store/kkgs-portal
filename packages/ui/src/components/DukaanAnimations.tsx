@@ -726,3 +726,199 @@ export function OrderCelebrationBurst({ code }: { code: string }) {
     </motion.div>
   );
 }
+
+export function CouponTicketPeel({
+  code,
+  discountLabel,
+}: {
+  code: string;
+  discountLabel: string;
+}) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.div
+      initial={effectiveMode === "OFF" ? false : { opacity: 0, rotateX: -35, scale: 0.94 }}
+      animate={{ opacity: 1, rotateX: 0, scale: 1 }}
+      transition={{ type: "spring", stiffness: 360, damping: 22 }}
+      className="flex items-center justify-between rounded-xl border border-dashed border-[var(--kkgs-brass)] bg-[#FDF6E7] px-3 py-2 text-xs"
+    >
+      <span className="font-black tracking-wider text-[#7A5B12]">
+        VOUCHER · {code.toUpperCase()}
+      </span>
+      <span className="rounded-md bg-[var(--success)] px-2 py-0.5 font-bold text-white">
+        {discountLabel}
+      </span>
+    </motion.div>
+  );
+}
+
+export function RashanThailaMeter({
+  filledCount,
+  targetCount = 5,
+}: {
+  filledCount: number;
+  targetCount?: number;
+}) {
+  const pct = Math.min(100, Math.round((filledCount / targetCount) * 100));
+  const { effectiveMode } = useMotion();
+  return (
+    <div className="mt-2 space-y-1">
+      <div className="flex items-center justify-between text-[11px] font-bold text-[var(--ink-secondary)]">
+        <span>Rashan Thaila Fill</span>
+        <span>{pct}%</span>
+      </div>
+      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--muted-bg)]">
+        <motion.div
+          initial={false}
+          animate={{ width: `${pct}%` }}
+          transition={effectiveMode === "OFF" ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 24 }}
+          className="h-full rounded-full bg-[var(--kkgs-pine)]"
+        />
+      </div>
+    </div>
+  );
+}
+
+export function ThermalReceiptFeed({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { effectiveMode } = useMotion();
+  return (
+    <div className="overflow-hidden rounded-t-xl border-t-4 border-[var(--ink)] pt-1">
+      <motion.div
+        initial={effectiveMode === "OFF" ? false : { y: 40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="rounded-b-xl border border-dashed border-[var(--line-strong)] bg-[#FFFDF9] p-4 shadow-sm"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+export function ChangeDueCoinFan({ changePaisa }: { changePaisa: number }) {
+  const { effectiveMode } = useMotion();
+  if (changePaisa <= 0) return null;
+  const rs = Math.round(changePaisa / 100);
+  const notes = [500, 100, 50, 10].filter((n) => rs >= n);
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+      {notes.map((n, idx) => (
+        <motion.span
+          key={n}
+          initial={effectiveMode === "OFF" ? false : { y: -8, opacity: 0, rotate: -10 }}
+          animate={{ y: 0, opacity: 1, rotate: 0 }}
+          transition={{ delay: idx * 0.06, type: "spring", stiffness: 320 }}
+          className="rounded-md border border-[var(--kkgs-brass)] bg-[#FDF6E7] px-2 py-0.5 text-[10px] font-black text-[#7A5B12]"
+        >
+          Rs {n}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
+export function CopyAccountPill({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (typeof navigator !== "undefined" && navigator.clipboard) {
+          void navigator.clipboard.writeText(value);
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+      className="flex w-full items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-left text-xs transition hover:border-[var(--kkgs-pine)]"
+    >
+      <span className="font-bold text-[var(--ink)]">
+        {label}: <span className="font-mono">{value}</span>
+      </span>
+      <span className="rounded-full bg-[var(--kkgs-pine)] px-2 py-0.5 text-[10px] font-bold text-white">
+        {copied ? "Copied ✓" : "Copy"}
+      </span>
+    </button>
+  );
+}
+
+export function TimeOfDayGreeting() {
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12
+      ? "Subah Bakhair · Fresh Atta & Bread"
+      : hour < 17
+      ? "Dopahar · Mohalla Express Open"
+      : hour < 21
+      ? "Sham Ki Chai · Live Rashan Deals"
+      : "Shab Bakhair · Schedule Tomorrow's Parchi";
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--kkgs-brass)]/50 bg-[#FDF6E7] px-3 py-1 text-[11px] font-bold text-[#7A5B12]">
+      {greeting}
+    </span>
+  );
+}
+
+export function SwipeConfirmSlider({
+  label,
+  onConfirm,
+}: {
+  label: string;
+  onConfirm: () => void;
+}) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (done) return;
+        setDone(true);
+        onConfirm();
+      }}
+      className={`w-full rounded-xl px-4 py-2.5 text-xs font-black transition ${
+        done
+          ? "bg-[var(--success)] text-white"
+          : "border border-[var(--kkgs-pine)] bg-[var(--muted-bg)] text-[var(--kkgs-pine)] hover:bg-[var(--kkgs-pine)] hover:text-white"
+      }`}
+    >
+      {done ? "Confirmed ✓" : `${label} →`}
+    </button>
+  );
+}
+
+export function PinShakeDots({
+  length,
+  errorKey,
+}: {
+  length: number;
+  errorKey: number;
+}) {
+  return (
+    <motion.div
+      key={errorKey}
+      animate={errorKey > 0 ? { x: [0, -8, 8, -6, 6, 0] } : {}}
+      transition={{ duration: 0.35 }}
+      className="flex justify-center gap-3 py-2"
+    >
+      {[0, 1, 2, 3].map((i) => (
+        <span
+          key={i}
+          className={`h-3 w-3 rounded-full border ${
+            i < length
+              ? "border-[var(--kkgs-pine)] bg-[var(--kkgs-pine)]"
+              : "border-[var(--line-strong)] bg-transparent"
+          }`}
+        />
+      ))}
+    </motion.div>
+  );
+}

@@ -4,11 +4,15 @@ import { PAYMENT_METHOD_META, type PaymentMethodType } from "@dukaan/contracts";
 import { formatPkr, paisa } from "@dukaan/domain";
 import {
   NativeChaiDoodle,
+  NativeCopyPill,
+  NativeCouponTicketPeel,
   NativeManualPaymentSequence,
   NativeMemberCard,
   NativeOrderCelebration,
   NativeOrderTruckSequence,
   NativeParchiSlip,
+  NativeRashanThailaMeter,
+  NativeTimeGreeting,
 } from "../components/MobileAnimations";
 import { PAYMENT_METHODS } from "../data/catalog";
 import { usePortal } from "../services/store";
@@ -104,6 +108,7 @@ export function ShopScreen() {
   }, [catalog, parchiText]);
 
   const totalKhataPaisa = khataParties.reduce((sum, p) => sum + p.balancePaisa, 0);
+  const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
   const parchiHasSecret = /\b(chai|samosa|bismillah)\b/i.test(parchiText);
 
   const subtotalPaisa = Object.entries(cart).reduce((sum, [id, qty]) => {
@@ -123,6 +128,8 @@ export function ShopScreen() {
 
   return (
     <View style={s.stack}>
+      <NativeTimeGreeting />
+
       {/* Member Loyalty & Khata Card */}
       <NativeMemberCard
         name={userName}
@@ -161,6 +168,7 @@ export function ShopScreen() {
         <Text style={s.itemSub}>
           1-tap staples bundle (Atta 10kg, Rice 2kg, Sugar 2kg, Oil 1L, Tea 450g)
         </Text>
+        <NativeRashanThailaMeter filledCount={cartCount} targetCount={5} />
         <Pressable
           style={[s.primaryBtn, { marginTop: 10 }]}
           onPress={() => {
@@ -333,9 +341,10 @@ export function ShopScreen() {
             Checkout · {formatPkr(paisa(netTotalPaisa))}
           </Text>
           {discountPaisa > 0 ? (
-            <Text style={s.successText}>
-              Coupon KKGS10 applied: −{formatPkr(paisa(discountPaisa))}
-            </Text>
+            <NativeCouponTicketPeel
+              code={upperCoupon}
+              discountLabel={`−${formatPkr(paisa(discountPaisa))}`}
+            />
           ) : null}
           <View style={[s.stack, { marginTop: 8 }]}>
             <TextInput
@@ -389,14 +398,16 @@ export function ShopScreen() {
             paymentMethod === "JAZZCASH" ||
             paymentMethod === "BANK_TRANSFER") && (
             <View style={{ marginTop: 8, gap: 6 }}>
-              <Text style={s.itemSub}>
-                Send to{" "}
-                {paymentMethod === "EASYPAISA"
-                  ? `Easypaisa: ${settings.easypaisaNumber}`
-                  : paymentMethod === "JAZZCASH"
-                  ? `JazzCash: ${settings.jazzcashNumber}`
-                  : `IBAN: ${settings.bankIban}`}
-              </Text>
+              <NativeCopyPill
+                label={paymentMethod === "BANK_TRANSFER" ? "IBAN" : paymentMethod}
+                value={
+                  paymentMethod === "EASYPAISA"
+                    ? settings.easypaisaNumber
+                    : paymentMethod === "JAZZCASH"
+                    ? settings.jazzcashNumber
+                    : settings.bankIban
+                }
+              />
               <TextInput
                 value={manualTxRef}
                 onChangeText={setManualTxRef}

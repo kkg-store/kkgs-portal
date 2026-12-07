@@ -4,6 +4,7 @@ import { formatPkr, paisa } from "@dukaan/domain";
 import {
   NativeAnimatedMoney,
   NativeConfirmHoldButton,
+  NativeHashChainPulse,
   NativeRubberStamp,
 } from "../components/MobileAnimations";
 import { usePortal } from "../services/store";
@@ -187,9 +188,10 @@ export function KhataScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={s.itemTitle}>{e.note}</Text>
                 <Text style={s.muted}>
-                  {e.direction} · Hash {e.hash}
+                  {e.direction}
                   {e.confirmedBy ? ` · ${e.confirmedBy}` : ""}
                 </Text>
+                <NativeHashChainPulse hash={e.hash} />
               </View>
               <Text
                 style={

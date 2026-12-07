@@ -4,6 +4,7 @@ import { formatPkr, paisa } from "@dukaan/domain";
 import {
   NativeConfirmHoldButton,
   NativeRiderRouteBreadcrumb,
+  NativeSwipeToDeliver,
 } from "../components/MobileAnimations";
 import { usePortal } from "../services/store";
 import { s } from "../styles/shared";
@@ -180,21 +181,19 @@ export function OpsScreen() {
                     <Text style={s.primaryBtnText}>Pick Up &amp; Dispatch</Text>
                   </Pressable>
                 ) : (
-                  <Pressable
-                    style={[s.emeraldBtn, { flex: 1 }]}
-                    onPress={() =>
+                  <NativeSwipeToDeliver
+                    label={
+                      o.paymentMethod === "COD"
+                        ? "Swipe to Deliver & Collect COD"
+                        : "Swipe to Mark Delivered"
+                    }
+                    onConfirm={() =>
                       updateOrderStatus(o.id, "DELIVERED", {
                         riderName: userName,
                         collectCod: o.paymentMethod === "COD",
                       })
                     }
-                  >
-                    <Text style={s.primaryBtnText}>
-                      {o.paymentMethod === "COD"
-                        ? "Deliver & Collect COD"
-                        : "Mark Delivered"}
-                    </Text>
-                  </Pressable>
+                  />
                 )}
               </View>
             </View>

@@ -8,6 +8,8 @@ import {
   Button,
   CartPopFeedback,
   ChaiCupDoodle,
+  CopyAccountPill,
+  CouponTicketPeel,
   EmptyStateDoodle,
   KkgsAnimatedLogo,
   LanguageSwitcher,
@@ -17,8 +19,11 @@ import {
   OrderPackingTruckSequence,
   PakistaniShopkeeperDoodle,
   ParchiSlipHighlight,
+  RashanThailaMeter,
   ShopCnicCard,
   StatusPill,
+  ThermalReceiptFeed,
+  TimeOfDayGreeting,
 } from "@dukaan/ui";
 import { PAYMENT_METHOD_META, type PaymentMethodType } from "@dukaan/contracts";
 import { formatPkr, paisa } from "@dukaan/domain";
@@ -155,6 +160,12 @@ export default function HomeStorePage() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <TimeOfDayGreeting />
+          <span className="text-xs text-[var(--ink-muted)]">
+            Free Mohalla Delivery on Rashan over Rs 2,500
+          </span>
+        </div>
         {chaiBreak ? (
           <ChaiCupDoodle label="Chai Break Easter Egg Unlocked! Apply code CHAI100 at checkout for Rs 100 OFF." />
         ) : null}
@@ -227,6 +238,7 @@ export default function HomeStorePage() {
               <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                 1-tap staples bundle: Atta, Basmati Rice, Sugar, Oil &amp; Tea.
               </p>
+              <RashanThailaMeter filledCount={cartCount} targetCount={5} />
               <Button
                 size="sm"
                 className="mt-3"
@@ -407,9 +419,10 @@ export default function HomeStorePage() {
                   </div>
 
                   {couponEval.discountPaisa > 0 ? (
-                    <p className="text-xs font-bold text-[var(--success)]">
-                      Discount: −{formatPkr(paisa(couponEval.discountPaisa))}
-                    </p>
+                    <CouponTicketPeel
+                      code={appliedCoupon}
+                      discountLabel={`−${formatPkr(paisa(couponEval.discountPaisa))}`}
+                    />
                   ) : null}
 
                   <div className="border-t border-[var(--line)] pt-2">
@@ -439,12 +452,24 @@ export default function HomeStorePage() {
                   {(paymentMethod === "EASYPAISA" ||
                     paymentMethod === "JAZZCASH" ||
                     paymentMethod === "BANK_TRANSFER") && (
-                    <input
-                      value={manualTxRef}
-                      onChange={(e) => setManualTxRef(e.target.value)}
-                      placeholder="Enter TID / Bank Ref"
-                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-xs"
-                    />
+                    <div className="space-y-2">
+                      <CopyAccountPill
+                        label={paymentMethod === "BANK_TRANSFER" ? "IBAN" : paymentMethod}
+                        value={
+                          paymentMethod === "EASYPAISA"
+                            ? "0345-8421900"
+                            : paymentMethod === "JAZZCASH"
+                            ? "0300-8421900"
+                            : "PK36MEZN0002110104829101"
+                        }
+                      />
+                      <input
+                        value={manualTxRef}
+                        onChange={(e) => setManualTxRef(e.target.value)}
+                        placeholder="Enter TID / Bank Ref"
+                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-xs"
+                      />
+                    </div>
                   )}
 
                   <Button
@@ -465,21 +490,23 @@ export default function HomeStorePage() {
             </div>
 
             {orderPlacedCode ? (
-              <div className="space-y-3">
-                <OrderCelebrationBurst code={orderPlacedCode} />
-                {lastPayment ? (
-                  <ManualPaymentVerifySequence
-                    methodLabel={PAYMENT_METHOD_META[lastPayment.method].label}
+              <ThermalReceiptFeed>
+                <div className="space-y-3">
+                  <OrderCelebrationBurst code={orderPlacedCode} />
+                  {lastPayment ? (
+                    <ManualPaymentVerifySequence
+                      methodLabel={PAYMENT_METHOD_META[lastPayment.method].label}
+                      totalLabel={lastOrderTotal}
+                      txRef={lastPayment.ref || undefined}
+                      isKhata={lastPayment.method === "KHATA"}
+                    />
+                  ) : null}
+                  <OrderPackingTruckSequence
+                    orderCode={orderPlacedCode}
                     totalLabel={lastOrderTotal}
-                    txRef={lastPayment.ref || undefined}
-                    isKhata={lastPayment.method === "KHATA"}
                   />
-                ) : null}
-                <OrderPackingTruckSequence
-                  orderCode={orderPlacedCode}
-                  totalLabel={lastOrderTotal}
-                />
-              </div>
+                </div>
+              </ThermalReceiptFeed>
             ) : null}
           </aside>
         </section>

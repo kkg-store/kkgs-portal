@@ -6,6 +6,8 @@ import {
   NativeAnimatedMoney,
   NativeBarcodeLaser,
   NativeCashDrawerCoinCascade,
+  NativeChangeDueFan,
+  NativePinShakeDots,
   NativeShutterRollup,
 } from "../components/MobileAnimations";
 import { usePortal } from "../services/store";
@@ -40,6 +42,7 @@ export function PosScreen() {
   const [posMethod, setPosMethod] = useState<PaymentMethodType>("PICKUP_IN_SHOP");
   const [selectedPartyId, setSelectedPartyId] = useState(khataParties[0]?.id ?? "party-1");
   const [pinInput, setPinInput] = useState("");
+  const [pinErrorKey, setPinErrorKey] = useState(0);
   const [pinError, setPinError] = useState(false);
   const [newFloatRs, setNewFloatRs] = useState("5000");
 
@@ -75,6 +78,7 @@ export function PosScreen() {
           secureTextEntry
           style={[s.input, { marginTop: 10 }]}
         />
+        <NativePinShakeDots length={pinInput.length} errorKey={pinErrorKey} />
         {pinError ? (
           <Text style={[s.dangerText, { marginTop: 6 }]}>Invalid PIN</Text>
         ) : null}
@@ -82,8 +86,12 @@ export function PosScreen() {
           style={[s.primaryBtn, { marginTop: 10 }]}
           onPress={() => {
             const ok = unlockCounter(pinInput.trim());
-            if (!ok) setPinError(true);
-            else setPinInput("");
+            if (!ok) {
+              setPinError(true);
+              setPinErrorKey((k) => k + 1);
+            } else {
+              setPinInput("");
+            }
           }}
         >
           <Text style={s.primaryBtnText}>Unlock Counter POS</Text>
@@ -252,9 +260,12 @@ export function PosScreen() {
                 )}
 
                 {changeDuePaisa > 0 ? (
-                  <Text style={s.successText}>
-                    Change Due: {formatPkr(paisa(changeDuePaisa))}
-                  </Text>
+                  <View>
+                    <Text style={s.successText}>
+                      Change Due: {formatPkr(paisa(changeDuePaisa))}
+                    </Text>
+                    <NativeChangeDueFan changePaisa={changeDuePaisa} />
+                  </View>
                 ) : null}
 
                 <Pressable

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { formatPkr, paisa } from "@dukaan/domain";
+import { NativeThermalReceiptFeed } from "./MobileAnimations";
 import { usePortal } from "../services/store";
 import { s } from "../styles/shared";
 import { KKGS_THEME } from "../theme";
@@ -44,7 +45,8 @@ export function PortalModals() {
           <View style={s.card}>
             <Text style={s.cardTitle}>KKGS Digital Receipt</Text>
             {receiptOrder ? (
-              <ScrollView style={{ maxHeight: 420 }}>
+              <NativeThermalReceiptFeed>
+                <ScrollView style={{ maxHeight: 400 }}>
                 <Text style={s.itemSub}>{settings.shopName}</Text>
                 <Text style={s.muted}>Token: {receiptOrder.receiptToken} · #{receiptOrder.code}</Text>
                 <Text style={[s.itemSub, { marginTop: 6 }]}>
@@ -74,7 +76,8 @@ export function PortalModals() {
                 {receiptOrder.txRef ? (
                   <Text style={s.muted}>TID/Ref: {receiptOrder.txRef}</Text>
                 ) : null}
-              </ScrollView>
+                </ScrollView>
+              </NativeThermalReceiptFeed>
             ) : null}
             <Pressable
               style={[s.primaryBtn, { marginTop: 12 }]}
