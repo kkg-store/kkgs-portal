@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, Vibration, View } from "react-native";
 import { KKGS_THEME } from "../theme";
 
 export function NativeTarazuPreloader({ onDone }: { onDone: () => void }) {
@@ -190,6 +190,204 @@ export function NativeRubberStamp({ label = "WASOOL" }: { label?: string }) {
   );
 }
 
+export function NativeShutterRollup({ label = "COUNTER OPEN" }: { label?: string }) {
+  const heightAnim = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    Animated.timing(heightAnim, {
+      toValue: 0,
+      duration: 650,
+      useNativeDriver: true,
+    }).start();
+  }, [heightAnim]);
+  const translateY = heightAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-34, 0],
+  });
+  return (
+    <View style={styles.shutterWrap}>
+      <Text style={styles.shutterLabel}>{label}</Text>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.shutterSlats, { transform: [{ translateY }], opacity: heightAnim }]}
+      />
+    </View>
+  );
+}
+
+export function NativeBarcodeLaser({ active = true }: { active?: boolean }) {
+  const scanX = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!active) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(scanX, { toValue: 1, duration: 1100, useNativeDriver: true }),
+        Animated.timing(scanX, { toValue: 0, duration: 1100, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [active, scanX]);
+  const translateX = scanX.interpolate({ inputRange: [0, 1], outputRange: [0, 210] });
+  return (
+    <View style={styles.laserTrack}>
+      <Animated.View style={[styles.laserBeam, { transform: [{ translateX }] }]} />
+    </View>
+  );
+}
+
+export function NativeCashDrawerCoinCascade({ triggerKey }: { triggerKey: string | number }) {
+  const drop = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    drop.setValue(0);
+    Animated.timing(drop, { toValue: 1, duration: 800, useNativeDriver: true }).start();
+  }, [drop, triggerKey]);
+  const translateY = drop.interpolate({ inputRange: [0, 1], outputRange: [-12, 6] });
+  const opacity = drop.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] });
+  return (
+    <Animated.View style={[styles.coinRow, { transform: [{ translateY }], opacity }]}>
+      <Text style={styles.coinText}>Rs · Rs · Rs</Text>
+    </Animated.View>
+  );
+}
+
+export function NativeRiderRouteBreadcrumb({
+  status,
+}: {
+  status: "NEW" | "CONFIRMED" | "PACKING" | "READY" | "OUT_FOR_DELIVERY" | "DELIVERED" | "COMPLETED" | "CANCELLED";
+}) {
+  const step =
+    status === "DELIVERED" || status === "COMPLETED"
+      ? 2
+      : status === "OUT_FOR_DELIVERY"
+      ? 1
+      : 0;
+  const pulse = useRef(new Animated.Value(0.6)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 600, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.6, duration: 600, useNativeDriver: true }),
+      ])
+    ).start();
+  }, [pulse]);
+
+  return (
+    <View style={styles.routeRow}>
+      {["Shop", "Mohalla", "Doorstep"].map((lbl, idx) => (
+        <View key={lbl} style={styles.routeNode}>
+          <Animated.View
+            style={[
+              styles.routeDot,
+              idx <= step ? styles.routeDotActive : styles.routeDotIdle,
+              idx === step ? { opacity: pulse } : null,
+            ]}
+          />
+          <Text style={idx <= step ? styles.routeLabelActive : styles.routeLabelIdle}>
+            {lbl}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function NativeAnimatedMoney({
+  valuePaisa,
+  style,
+}: {
+  valuePaisa: number;
+  style?: object;
+}) {
+  const [shown, setShown] = useState(valuePaisa);
+  useEffect(() => {
+    const start = shown;
+    const diff = valuePaisa - start;
+    if (diff === 0) return;
+    let frame = 0;
+    const totalFrames = 10;
+    const id = setInterval(() => {
+      frame += 1;
+      setShown(Math.round(start + (diff * frame) / totalFrames));
+      if (frame >= totalFrames) clearInterval(id);
+    }, 24);
+    return () => clearInterval(id);
+  }, [valuePaisa]);
+  const rs = Math.round(shown / 100).toLocaleString("en-PK");
+  return <Text style={style}>Rs {rs}</Text>;
+}
+
+export function NativeConfirmHoldButton({
+  label,
+  onConfirmed,
+}: {
+  label: string;
+  onConfirmed: () => void;
+}) {
+  const progress = useRef(new Animated.Value(0)).current;
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const startHold = () => {
+    progress.setValue(0);
+    Animated.timing(progress, { toValue: 1, duration: 650, useNativeDriver: false }).start();
+    timerRef.current = setTimeout(() => {
+      Vibration.vibrate(30);
+      onConfirmed();
+    }, 650);
+  };
+
+  const cancelHold = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    progress.stopAnimation();
+    progress.setValue(0);
+  };
+
+  const width = progress.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] });
+
+  return (
+    <Pressable
+      onPressIn={startHold}
+      onPressOut={cancelHold}
+      style={styles.holdBtn}
+    >
+      <Animated.View style={[styles.holdFill, { width }]} />
+      <Text style={styles.holdText}>{label} (Hold)</Text>
+    </Pressable>
+  );
+}
+
+export function NativeLowStockPulse({ label = "LOW STOCK" }: { label?: string }) {
+  const opacity = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 0.45, duration: 650, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 1, duration: 650, useNativeDriver: true }),
+      ])
+    ).start();
+  }, [opacity]);
+  return (
+    <Animated.View style={[styles.lowBadge, { opacity }]}>
+      <Text style={styles.lowBadgeText}>{label}</Text>
+    </Animated.View>
+  );
+}
+
+export function NativeParchiSlip({ children }: { children: React.ReactNode }) {
+  const slide = useRef(new Animated.Value(-8)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(slide, { toValue: 0, friction: 7, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+    ]).start();
+  }, [opacity, slide]);
+  return (
+    <Animated.View style={[styles.parchiSlip, { opacity, transform: [{ translateY: slide }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
   preloaderBackdrop: {
     ...StyleSheet.absoluteFillObject,
@@ -295,4 +493,80 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   stampText: { color: KKGS_THEME.emerald, fontWeight: "900", fontSize: 11, letterSpacing: 1.5 },
+  shutterWrap: {
+    overflow: "hidden",
+    backgroundColor: "#E8F5EE",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: KKGS_THEME.emerald,
+  },
+  shutterLabel: { fontSize: 11, fontWeight: "900", color: KKGS_THEME.pine, letterSpacing: 1 },
+  shutterSlats: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: KKGS_THEME.pine,
+  },
+  laserTrack: {
+    height: 3,
+    backgroundColor: KKGS_THEME.mutedBg,
+    borderRadius: 99,
+    overflow: "hidden",
+    marginTop: 6,
+  },
+  laserBeam: {
+    width: 60,
+    height: 3,
+    backgroundColor: KKGS_THEME.danger,
+    borderRadius: 99,
+  },
+  coinRow: { alignItems: "center", paddingVertical: 2 },
+  coinText: { fontSize: 12, fontWeight: "900", color: KKGS_THEME.brass },
+  routeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 8,
+    paddingHorizontal: 4,
+  },
+  routeNode: { alignItems: "center", gap: 3 },
+  routeDot: { width: 10, height: 10, borderRadius: 99 },
+  routeDotActive: { backgroundColor: KKGS_THEME.emerald },
+  routeDotIdle: { backgroundColor: KKGS_THEME.line },
+  routeLabelActive: { fontSize: 10, fontWeight: "800", color: KKGS_THEME.pine },
+  routeLabelIdle: { fontSize: 10, color: KKGS_THEME.inkMuted },
+  holdBtn: {
+    overflow: "hidden",
+    backgroundColor: KKGS_THEME.pine,
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  holdFill: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: KKGS_THEME.emerald,
+  },
+  holdText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  lowBadge: {
+    backgroundColor: "#FDF6E7",
+    borderColor: KKGS_THEME.brass,
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    alignSelf: "flex-start",
+    marginTop: 2,
+  },
+  lowBadgeText: { fontSize: 9, fontWeight: "900", color: "#92400E" },
+  parchiSlip: {
+    marginTop: 10,
+    backgroundColor: "#FFFDF7",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: KKGS_THEME.brass,
+    padding: 10,
+  },
 });

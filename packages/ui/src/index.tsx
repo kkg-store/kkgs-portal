@@ -22,12 +22,15 @@ export { LiveEventTopBanner } from "./components/LiveEventTopBanner";
 export { ManualPaymentVerifySequence } from "./components/ManualPaymentVerifySequence";
 export {
   BarcodeLaserPreloader,
+  CartPopFeedback,
   CashDrawerCoinCascade,
   ChaiRegisterPreloader,
   CounterBellRefresh,
   EmptyStateDoodle,
   LooseWeightSackFill,
+  LowStockShelfPulse,
   PaperGrainSkeleton,
+  ParchiSlipHighlight,
   RiderRouteBreadcrumb,
   RubberStampSlam,
   ShutterRollupPreloader,

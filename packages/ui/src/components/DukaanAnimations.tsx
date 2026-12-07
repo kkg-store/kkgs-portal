@@ -619,3 +619,57 @@ export function EmptyStateDoodle({
     </div>
   );
 }
+
+export function ParchiSlipHighlight({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.div
+      initial={effectiveMode === "OFF" ? false : { opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className={`rounded-xl border border-dashed border-[var(--kkgs-brass)] bg-[#FFFDF7] p-3 ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function LowStockShelfPulse({ label = "LOW STOCK" }: { label?: string }) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.span
+      animate={effectiveMode === "FULL" ? { opacity: [1, 0.45, 1] } : {}}
+      transition={{ repeat: Infinity, duration: 1.3, ease: "easeInOut" }}
+      className="inline-flex items-center rounded-md border border-[var(--kkgs-brass)] bg-[#FDF6E7] px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#92400E]"
+    >
+      {label}
+    </motion.span>
+  );
+}
+
+export function CartPopFeedback({
+  count,
+  children,
+}: {
+  count: number;
+  children: React.ReactNode;
+}) {
+  const { effectiveMode } = useMotion();
+  return (
+    <motion.div
+      key={count}
+      initial={effectiveMode === "OFF" ? false : { scale: 0.92 }}
+      animate={{ scale: 1 }}
+      transition={{ type: "spring", stiffness: 420, damping: 20 }}
+      className="inline-block"
+    >
+      {children}
+    </motion.div>
+  );
+}
