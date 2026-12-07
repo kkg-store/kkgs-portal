@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
-      "backgroundColor": "#2C423F",
+      "backgroundColor": "#18181B",
       "resizeMode": "contain"
     },
     "android": {
@@ -16,7 +16,7 @@
       "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#2C423F"
+        "backgroundColor": "#18181B"
       },
       "permissions": [
         "INTERNET",
