@@ -38,9 +38,12 @@ export async function uploadReceiptFile(params: {
     }
   }
 
-  // 2. Supabase Storage (separate bucket storage)
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // 2. Supabase Storage (separate bucket fallback)
+  const supabaseUrl =
+    process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const bucket = process.env.SUPABASE_STORAGE_BUCKET || "kkgs-receipts";
   if (supabaseUrl && supabaseKey) {
     const cleanBase64 = dataBase64.replace(/^data:[^;]+;base64,/, "");
@@ -51,6 +54,7 @@ export async function uploadReceiptFile(params: {
       {
         method: "POST",
         headers: {
+          apikey: supabaseKey,
           Authorization: `Bearer ${supabaseKey}`,
           "Content-Type": mimeType || "image/png",
         },
