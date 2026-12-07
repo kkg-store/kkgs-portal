@@ -188,7 +188,7 @@ export default function HomeStorePage() {
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#D94E28] px-4 py-2 text-xs font-black text-white shadow-sm transition hover:opacity-95"
+                className="inline-flex items-center gap-2 rounded-full bg-[#CB4B16] px-4 py-2 text-xs font-black text-white shadow-sm transition hover:bg-[#B03E0E]"
               >
                 <MagneticTarazuCartBeam count={cartCount} />
                 <ShoppingCart className="h-3.5 w-3.5" />
@@ -316,15 +316,15 @@ export default function HomeStorePage() {
           <>
             {/* Daraz / MyCart Style Hero Banner + Parchi Quick-Order */}
             <section className="grid gap-4 lg:grid-cols-3">
-              <div className="flex flex-col justify-between rounded-2xl bg-[var(--kkgs-pine)] p-6 text-white lg:col-span-2">
+              <div className="flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[#27272A] p-6 text-white lg:col-span-2">
                 <div>
-                  <span className="inline-block rounded-full bg-[#D94E28] px-3 py-1 text-[11px] font-black uppercase tracking-wider">
-                    Today&apos;s Mohalla Flash Deals · Code KKGS10
+                  <span className="inline-block rounded-full bg-[#CB4B16] px-3 py-1 text-[11px] font-black uppercase tracking-wider">
+                    Today&apos;s Flash Deals · Code KKGS10
                   </span>
                   <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-black sm:text-3xl">
                     Fresh Karyana &amp; Monthly Rashan at Bazaar Rates
                   </h2>
-                  <p className="mt-1 text-xs text-[#C8D7D3]">
+                  <p className="mt-1 text-xs text-zinc-300">
                     Atta, Basmati Rice, Cooking Oil, Sugar, Tea &amp; Dairy delivered to your doorstep.
                   </p>
                 </div>

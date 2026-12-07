@@ -44,7 +44,7 @@ export const s = StyleSheet.create({
     backgroundColor: KKGS_THEME.paper,
   },
   primaryBtn: {
-    backgroundColor: KKGS_THEME.pine,
+    backgroundColor: KKGS_THEME.brass,
     borderRadius: 12,
     paddingVertical: 11,
     paddingHorizontal: 14,

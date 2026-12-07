@@ -1002,7 +1002,7 @@ export function ChaiInkBloomBadge({ label }: { label: string }) {
       initial={effectiveMode === "OFF" ? false : { scale: 0.85, opacity: 0.7 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: "spring", stiffness: 400, damping: 18 }}
-      className="inline-flex items-center rounded-full bg-[#D94E28] px-2 py-0.5 text-[10px] font-black text-white shadow-sm"
+      className="inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--paper)] px-2 py-0.5 text-[10px] font-bold text-[var(--ink-secondary)]"
     >
       {label}
     </motion.span>
