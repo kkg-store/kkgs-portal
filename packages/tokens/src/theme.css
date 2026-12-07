@@ -5,8 +5,8 @@
 :root {
   color-scheme: light;
 
-  /* 1. Clean Neutral Gray Surfaces */
-  --paper: #F4F4F5;
+  /* 1. Warm Off-White & Clean Surfaces */
+  --paper: #FAFAF9;
   --surface: #FFFFFF;
   --muted-bg: #E4E4E7;
   --accent-soft: #E4E4E7;
@@ -19,12 +19,12 @@
   --muted-ink: #71717A;
 
   /* 3. Semantic Status & Solarized Orange Pop */
-  --success: #2F7A5C;
-  --success-bg: #E8F5EE;
+  --success: #16A34A;
+  --success-bg: #DCFCE7;
   --danger: #DC322F;
   --danger-bg: #FCECE9;
-  --warning: #B58900;
-  --warning-bg: #FDF6E7;
+  --warning: #D97706;
+  --warning-bg: #FEF3C7;
   --brass-light: #CB4B16;
   --kkgs-brass: #CB4B16;
   --accent-orange: #CB4B16;
